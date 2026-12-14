@@ -87,8 +87,37 @@
     ctx.imageSmoothingQuality = "high";
     var s = Math.max(cw / img.width, ch / img.height);
     var w = img.width * s, h = img.height * s;
-    ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+    geo = { img: img, x: (cw - w) / 2, y: (ch - h) / 2, s: s };
+    ctx.drawImage(img, geo.x, geo.y, w, h);
     if (images[i]) lastDrawn = i;
+  }
+
+  /* ---------- Water: while the page is still, only the pool ripples ---------- */
+  // The pool's outline in the opening frame, as fractions of the frame (x, y)
+  var POOL = [[0.245, 0.726], [0.835, 0.726], [0.998, 0.84], [0.998, 0.875], [0.03, 0.875], [0.03, 0.86]];
+  var geo = null;
+  function ripple(amount, now) {
+    if (!geo) return;
+    var img = geo.img, s = geo.s, t = now / 1000;
+    var dpr = canvas.width / Math.max(1, screen.clientWidth);
+    var px = function (f) { return geo.x + f * img.width * s; };
+    var py = function (f) { return geo.y + f * img.height * s; };
+    var top = py(0.726), bottom = py(0.875), span = bottom - top;
+    ctx.save();
+    ctx.beginPath();
+    POOL.forEach(function (pt, k) { k ? ctx.lineTo(px(pt[0]), py(pt[1])) : ctx.moveTo(px(pt[0]), py(pt[1])); });
+    ctx.closePath();
+    ctx.clip();
+    var step = Math.max(2, Math.round(2 * dpr));
+    for (var y = Math.floor(top); y < bottom; y += step) {
+      var depth = (y - top) / span; // 0 = far edge, 1 = near edge: nearer water moves more
+      var amp = amount * dpr * (0.8 + depth * 2.6);
+      var dx = Math.sin(y * 0.05 / dpr + t * 1.7) * amp + Math.sin(y * 0.13 / dpr - t * 2.6) * amp * 0.45;
+      var dy = Math.sin(y * 0.08 / dpr + t * 2.1) * amp * 0.35;
+      var sy = (y - geo.y + dy) / s;
+      ctx.drawImage(img, 0, sy, img.width, step / s, geo.x + dx, y, img.width * s, step);
+    }
+    ctx.restore();
   }
 
   function heroProgress() {
@@ -105,8 +134,16 @@
     var rx = Math.sin(a * Math.PI) * 2.5, ry = Math.sin(p * Math.PI * 1.5) * 2;
     screen.style.transform = "translate(-50%,-50%) translate3d(0,0," + a * 60 + "px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(" + scale + ")";
 
-    // The film only moves when the page scrolls
-    draw(Math.round(p * (FRAMES - 1)));
+    // The film only moves when the page scrolls; at the very top the pool water ripples on its own
+    var idx = Math.round(p * (FRAMES - 1));
+    var still = 1 - clamp(p / 0.02, 0, 1);
+    if (still > 0 && images[0]) {
+      draw(idx, true);
+      ripple(still, performance.now());
+      lastDrawn = -1; // repaint a clean frame once the ripples stop
+    } else {
+      draw(idx);
+    }
 
     // The title rushes past the camera as we push in
     var ti = clamp(p / 0.2, 0, 1);
