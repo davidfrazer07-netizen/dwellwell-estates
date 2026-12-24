@@ -1,147 +1,399 @@
-/* DwellWell Estates property site: list, detail, brochure, WhatsApp site-visit booking.
-   One link per property (…/#/p/<slug>) for agents to share with any lead. */
+/* DwellWell Estates property site v2: home, map search, area pages, property pages,
+   brochure, EMI calculator, WhatsApp site-visit booking. One share link per property (#/p/<slug>). */
 (function () {
-  const { wa, phone, properties } = window.DW;
+  const D = window.DW;
+  const { wa, phone } = D;
   const app = document.getElementById("app");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const waLink = text => `https://wa.me/${wa}?text=${encodeURIComponent(text)}`;
-  const bySlug = s => properties.find(p => p.slug === s);
+  const slugify = s => s.toLowerCase().replace(/\(.*?\)/g, m => m.replace(/[()]/g, "")).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const commons = (path, w) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${w}px-${path.split("/").pop()}`;
+  const money = l => l == null ? null : l < 100 ? `₹${l} L` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, "")} Cr`;
+
+  function track(event, data) { if (window.DW_TRACK) try { window.DW_TRACK(event, data); } catch (e) {} }
+
+  /* ---------- Build one inventory ---------- */
+  const props = [];
+  const perLoc = {};
+  function place(p) {
+    const base = D.geo[p.locality];
+    const n = (perLoc[p.locality] = (perLoc[p.locality] || 0) + 1) - 1 + (p.jitter || 0);
+    const a = n * 2.4, r = n ? 0.0045 * Math.sqrt(n) : 0;           // small spiral so pins in one area don't stack
+    p.lat = base[0] + r * Math.sin(a); p.lng = base[1] + r * Math.cos(a);
+  }
+  D.own.forEach((p, i) => {
+    const pool = D.pool[p.type === "Townships" ? "Villas" : p.type];
+    Object.assign(p, { own: true, photos: [pool[i % pool.length], D.pool.Inside[i % 9], D.pool.Inside[(i + 3) % 9]] });
+    place(p); props.push(p);
+  });
+  let k = 0;
+  Object.entries(D.list).forEach(([key, rows]) => {
+    const [city, zone] = key.split("|");
+    rows.forEach(([name, builder, locality, bhk, from]) => {
+      const type = /plots/i.test(name) ? "Plots" : /villa/i.test(name) ? "Villas" : "Apartments";
+      const upcoming = /^upcoming/i.test(name);
+      const config = bhk ? bhk.split(/,\s*/).map(b => `${b} BHK`) : [type === "Plots" ? "Plots" : "Villas"];
+      const pool = D.pool[type];
+      const p = {
+        slug: slugify(`${name} ${locality}`), name, builder: builder || "Builder on request", type, locality, zone, city,
+        tagline: `${type === "Plots" ? "Plotted development" : type === "Villas" ? "Villa community" : "Apartments"} in ${locality}${builder ? `, by ${builder}` : ""}`,
+        config, priceFrom: from, priceLabel: `${money(from)} onwards*`,
+        status: upcoming ? "Upcoming launch" : "Ask for status",
+        badges: [upcoming ? "Upcoming" : null, from >= 500 ? "Luxury" : null].filter(Boolean),
+        facts: { Builder: builder || "On request", Location: `${locality}, ${city}`, Homes: config.join(" · "), From: `${money(from)}*` },
+        units: config.map((c, i) => ({ type: c, size: "On request", price: i ? "On request" : `From ${money(from)}*` })),
+        highlights: [`${locality}, ${zone} ${city}`, builder ? `By ${builder}` : "Builder details on request", "Cost sheet, floor plans and RERA number on WhatsApp"],
+        photos: [pool[k % pool.length], D.pool.Inside[k % 9], D.pool.Inside[(k + 4) % 9]]
+      };
+      k++; place(p); props.push(p);
+    });
+  });
+  const bySlug = s => props.find(p => p.slug === s);
   const types = ["Apartments", "Villas", "Plots", "Townships"];
+  const zones = ["North", "East", "South", "West", "Central"];
   const budgets = [
     { id: "all", label: "Any budget", test: () => true },
     { id: "u1", label: "Under ₹1 Cr", test: p => p.priceFrom && p.priceFrom < 100 },
     { id: "1-2", label: "₹1–2 Cr", test: p => p.priceFrom >= 100 && p.priceFrom < 200 },
-    { id: "2p", label: "₹2 Cr +", test: p => p.priceFrom >= 200 },
+    { id: "2-3", label: "₹2–3 Cr", test: p => p.priceFrom >= 200 && p.priceFrom < 300 },
+    { id: "3p", label: "₹3 Cr +", test: p => p.priceFrom >= 300 },
     { id: "req", label: "Price on request", test: p => !p.priceFrom }
   ];
-  const state = { type: "all", budget: "all", q: "" };
+  const bhks = [{ id: "all", label: "Any BHK" }, { id: "1", label: "1 BHK" }, { id: "2", label: "2 BHK" }, { id: "3", label: "3 BHK" }, { id: "4", label: "4+ BHK" }];
+  const hasBhk = (p, b) => b === "all" || p.config.some(c => { const n = parseFloat(c); return b === "4" ? n >= 4 : Math.floor(n) === +b; });
+  const sorts = { rec: "Recommended", lo: "Price: low to high", hi: "Price: high to low", az: "Name A–Z" };
+  const state = { city: "Bengaluru", type: "all", budget: "all", bhk: "all", zone: "all", q: "", sort: "rec", shown: 12, area: null, inView: false };
 
-  // Hook for the Plan B dashboard (who opened what). Sends nowhere until the dashboard is switched on.
-  function track(event, data) {
-    if (window.DW_TRACK) try { window.DW_TRACK(event, data); } catch (e) {}
+  function filtered(extra) {
+    const b = budgets.find(x => x.id === state.budget);
+    const q = state.q.trim().toLowerCase();
+    let list = props.filter(p => p.city === state.city &&
+      (state.type === "all" || p.type === state.type) && b.test(p) && hasBhk(p, state.bhk) &&
+      (state.zone === "all" || p.zone === state.zone) && (!state.area || p.locality === state.area) &&
+      (!q || [p.name, p.locality, p.zone, p.builder, p.type, ...p.config].join(" ").toLowerCase().includes(q)) &&
+      (!extra || extra(p)));
+    const price = p => p.priceFrom ?? 1e9;
+    if (state.sort === "lo") list.sort((a, b) => price(a) - price(b));
+    else if (state.sort === "hi") list.sort((a, b) => (b.priceFrom ?? -1) - (a.priceFrom ?? -1));
+    else if (state.sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+    else list.sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0));
+    return list;
   }
 
-  function toast(msg) {
-    const t = document.getElementById("toast");
-    t.textContent = msg; t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 1800);
-  }
-
+  /* ---------- Small pieces ---------- */
+  function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); }
   async function share(p) {
     const url = `${location.origin}${location.pathname}#/p/${p.slug}`;
     track("share", { slug: p.slug });
-    if (navigator.share) {
-      try { await navigator.share({ title: p.name, text: `${p.name}, ${p.locality}. Photos, brochure and site visit booking:`, url }); return; } catch (e) { if (e.name === "AbortError") return; }
-    }
-    try { await navigator.clipboard.writeText(url); toast("Link copied"); }
-    catch (e) { prompt("Copy this link", url); }
+    if (navigator.share) { try { await navigator.share({ title: p.name, text: `${p.name}, ${p.locality}. Photos, price and site visit booking:`, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link", url); }
   }
-
-  // Placeholder photos are 3840px (4K); phones and cards load a smaller size of the same picture.
-  const sized = (u, w) => u.replace(/\/3840px-/, `/${w}px-`);
-  const img = (u, sizes, eager) => `<img src="${sized(u, 1280)}" srcset="${sized(u, 960)} 960w, ${sized(u, 1920)} 1920w, ${u} 3840w" sizes="${sizes}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
-  const photo = (p, note = true, i = 0, sizes = "(max-width: 700px) 100vw, 50vw", badges = true) => {
-    const u = (p.photos || [])[i];
-    return `
-    <div class="photo${u ? " has-img" : ""}" style="--h:${p.hue}">
-      ${u ? img(u, sizes, /60vw|^100vw$/.test(sizes)) : ""}
-      ${badges ? `<div class="badges">${p.badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>` : ""}
-      ${note ? `<span class="note">${u ? "Placeholder photo" : "Photo to be added"}</span>` : ""}
+  // Wikimedia only serves standard thumbnail widths (500, 960, 1280, 1920…)
+  const img = (path, sizes, eager) => `<img src="${commons(path, 960)}" srcset="${commons(path, 500)} 500w, ${commons(path, 960)} 960w, ${commons(path, 1920)} 1920w" sizes="${sizes}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const photo = (p, i = 0, sizes = "(max-width: 700px) 100vw, 33vw", opts = {}) => `
+    <div class="photo has-img">${img(p.photos[i], sizes, opts.eager)}
+      ${opts.badges === false ? "" : `<div class="badges">${p.own ? `<span class="pick">DwellWell pick</span>` : ""}${p.badges.filter(b => b !== "DwellWell pick").map(b => `<span>${esc(b)}</span>`).join("")}</div>`}
+      ${opts.note === false ? "" : `<span class="note">Sample photo</span>`}
     </div>`;
-  };
-
-  function card(p) {
-    return `<article class="card">
+  const card = p => `<article class="card" data-slug="${p.slug}">
       <a href="#/p/${p.slug}" aria-hidden="true" tabindex="-1">${photo(p)}</a>
       <div class="body">
-        <p class="loc">${esc(p.locality)} · ${esc(p.area)}</p>
+        <p class="loc">${esc(p.locality)} · ${esc(p.zone)} ${esc(p.city)}</p>
         <h3><a href="#/p/${p.slug}">${esc(p.name)}</a></h3>
-        <div class="cfg">${p.config.map(c => `<span>${esc(c)}</span>`).join("")}</div>
+        <p class="by">${esc(p.builder)} · ${esc(p.type)}</p>
+        <div class="cfg">${p.config.slice(0, 4).map(c => `<span>${esc(c)}</span>`).join("")}</div>
         <div class="price">${esc(p.priceLabel)}</div>
-        <div class="small">${esc(p.status)}</div>
         <div class="row">
-          <a class="btn sm" href="#/p/${p.slug}">View property</a>
-          <button class="btn sm ghost" data-share="${p.slug}">Share link</button>
+          <a class="btn sm" href="#/p/${p.slug}">View</a>
+          <a class="btn sm ghost" href="${waLink(`Hi Dwell Well, please send details for ${p.name}, ${p.locality}.`)}" target="_blank" rel="noopener">WhatsApp</a>
+          <button class="icon" data-share="${p.slug}" aria-label="Share ${esc(p.name)}">↗</button>
         </div>
       </div>
     </article>`;
+  const select = (id, opts, val, label) => `<select id="${id}" aria-label="${label}">${opts.map(o => `<option value="${o.id}" ${o.id === val ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  const cityToggle = () => ""; // Bengaluru only (Dave, 24 Dec): no city switch
+  const cityProps = () => props.filter(p => p.city === state.city);
+
+  /* ---------- Map helpers (Leaflet + OpenStreetMap/CARTO tiles) ---------- */
+  const esri = s => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
+  const tiles = {
+    Dark: [esri("Canvas/World_Dark_Gray_Base"), "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors", 16],
+    Streets: [esri("World_Street_Map"), "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors", 18],
+    Satellite: [esri("World_Imagery"), "Imagery © Esri, Maxar, Earthstar Geographics", 18]
+  };
+  const tileLayer = s => L.tileLayer(tiles[s][0], { attribution: tiles[s][1], maxNativeZoom: tiles[s][2], maxZoom: 18 });
+  const centre = { Bengaluru: [12.97, 77.62], Hyderabad: [17.42, 78.4] };
+  function pinIcon(p, active) {
+    const label = p.priceFrom ? money(p.priceFrom) + "+" : p.type === "Townships" ? "EOI" : "On req.";
+    return L.divIcon({ className: "pinbox", html: `<div class="pinw"><div class="pin${p.own ? " own" : ""}${active ? " on" : ""}">${esc(label)}</div></div>`, iconSize: [0, 0], iconAnchor: [0, 0], popupAnchor: [0, -32] });
+  }
+  const popup = p => `<div class="pop">${img(p.photos[0], "240px")}<div class="pb">
+      <small>${esc(p.locality)} · ${esc(p.type)}</small><b>${esc(p.name)}</b><span>${esc(p.priceLabel)}</span>
+      <div class="row"><a class="btn sm" href="#/p/${p.slug}">View</a><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(`Hi Dwell Well, please send details for ${p.name}, ${p.locality}.`)}">WhatsApp</a></div>
+      <em>Pin shows the area, not the exact site.</em></div></div>`;
+  let map, layer, base, markers = {};
+  function makeMap(el, opts = {}) {
+    if (map) { map.remove(); map = null; }
+    map = L.map(el, { zoomControl: !opts.static, scrollWheelZoom: !opts.static, dragging: !opts.static, attributionControl: true, preferCanvas: false });
+    base = tileLayer(opts.style || "Dark").addTo(map);
+    layer = (L.markerClusterGroup ? L.markerClusterGroup({
+      showCoverageOnHover: false, spiderfyOnMaxZoom: true, maxClusterRadius: 48, disableClusteringAtZoom: 15,
+      iconCreateFunction: c => L.divIcon({ className: "pinbox", html: `<div class="clus"><b>${c.getChildCount()}</b><span>projects</span></div>`, iconSize: [0, 0] })
+    }) : L.layerGroup()).addTo(map);
+    return map;
+  }
+  function drawPins(list, fit) {
+    layer.clearLayers(); markers = {};
+    list.forEach(p => {
+      const m = L.marker([p.lat, p.lng], { icon: pinIcon(p), riseOnHover: true, title: p.name }).bindPopup(popup(p), { maxWidth: 260, minWidth: 240 });
+      m.on("click", () => track("map_pin", { slug: p.slug }));
+      m.addTo(layer); markers[p.slug] = m;
+    });
+    if (fit) { if (list.length) map.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lng])).pad(0.12), { maxZoom: 14 }); else map.setView(centre[state.city], 11); }
   }
 
-  function filtered() {
-    const b = budgets.find(x => x.id === state.budget);
-    const q = state.q.trim().toLowerCase();
-    return properties.filter(p =>
-      (state.type === "all" || p.type === state.type) && b.test(p) &&
-      (!q || [p.name, p.locality, p.area, p.type, ...p.config].join(" ").toLowerCase().includes(q)));
-  }
-
-  function renderGrid() {
-    const list = filtered();
-    document.getElementById("grid").innerHTML = list.length ? list.map(card).join("")
-      : `<div class="empty" style="grid-column:1/-1">No property matches yet. <a href="${waLink("Hi Dwell Well, I'm looking for a property. Can you help?")}" target="_blank" rel="noopener">Tell us what you need on WhatsApp</a>.</div>`;
-    document.getElementById("count").textContent = `${list.length} of ${properties.length} properties`;
-    document.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.type === state.type));
-    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.budget === state.budget));
-  }
-
-  function home(type) {
-    state.type = type || "all";
-    document.title = "Dwell Well Estates | Properties in North Bengaluru";
+  /* ---------- Home ---------- */
+  function home(scrollTo) {
+    state.area = null; state.zone = "all";
+    document.title = "Dwell Well Estates | New homes in Bengaluru, on one map";
+    const cp = cityProps();
+    const areaCounts = Object.entries(cp.reduce((a, p) => (a[p.locality] = (a[p.locality] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const builders = Object.entries(cp.reduce((a, p) => (p.builder && !/request/.test(p.builder) && (a[p.builder] = (a[p.builder] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).slice(0, 18);
     app.innerHTML = `
       <section class="hero"><div class="wrap">
-        <p class="eyebrow">Dwell Well Estates · North Bengaluru</p>
-        <h1>Find your next <em class="accent">home.</em></h1>
-        <p class="lede">Every property we represent, in one place. See the home, download the brochure and book a site visit on WhatsApp.</p>
-        <div class="actions">
-          <a class="btn" href="#/visit">Book a site visit</a>
-          <a class="btn ghost" href="${waLink("Hi Dwell Well, I'd like a call about a property.")}" target="_blank" rel="noopener">Ask us on WhatsApp</a>
-        </div>
-        <div class="search" role="search">
-          <input id="q" type="search" placeholder="Search a project, area or BHK" aria-label="Search" value="${esc(state.q)}">
-          <select id="selType" aria-label="Property type"><option value="all">All types</option>${types.map(t => `<option ${t === state.type ? "selected" : ""}>${t}</option>`).join("")}</select>
-          <select id="selBudget" aria-label="Budget">${budgets.map(b => `<option value="${b.id}" ${b.id === state.budget ? "selected" : ""}>${b.label}</option>`).join("")}</select>
-          <a class="btn" href="#properties">Search</a>
+        <div class="hero-grid">
+          <div>
+            <p class="eyebrow">Dwell Well Estates · ${esc(state.city)}</p>
+            <h1>Every new home in ${esc(state.city)}, <em class="accent">seen clearly.</em></h1>
+            <p class="lede">${cp.length} projects, one map. Compare price, area and builder, then book a site visit on WhatsApp. We go with you.</p>
+            <div class="search" role="search">
+              <input id="q" type="search" placeholder="Project, area or builder" aria-label="Search" value="${esc(state.q)}">
+              ${select("selType", [{ id: "all", label: "All types" }, ...types.map(t => ({ id: t, label: t === "Townships" ? "Pre-launch" : t }))], state.type, "Property type")}
+              ${select("selBudget", budgets, state.budget, "Budget")}
+              <a class="btn" href="#properties" id="go">Search</a>
+            </div>
+            <div class="city-row"><span class="small">${props.length} handpicked projects across North, East, South, West and Central Bengaluru</span></div>
+          </div>
+          <div class="cta-cards">
+            <a class="cta-card map-card" href="#/map"><div id="heroMap" class="hero-map" aria-hidden="true"></div><div class="cc-t"><b>Search on the map</b><span>Every project pinned, with price</span></div><i>→</i></a>
+            <a class="cta-card" href="#emi"><div class="cc-t"><b>What will the EMI be?</b><span>Work it out in 10 seconds</span></div><i>→</i></a>
+            <a class="cta-card" href="#/visit"><div class="cc-t"><b>Book a site visit</b><span>Pick a day. We confirm on WhatsApp</span></div><i>→</i></a>
+          </div>
         </div>
       </div></section>
 
       <section class="section"><div class="wrap">
-        <div class="tiles">${types.map(t => `<button class="tile" data-type="${t}" aria-pressed="false"><strong>${t === "Townships" ? "Pre-launch" : t}</strong><span>${properties.filter(p => p.type === t).length} listed</span></button>`).join("")}</div>
+        <div class="tiles">${types.map(t => `<button class="tile" data-type="${t}" aria-pressed="false"><strong>${t === "Townships" ? "Pre-launch" : t}</strong><span>${(n => `${n} project${n === 1 ? "" : "s"}`)(cp.filter(p => p.type === t).length)}</span></button>`).join("")}</div>
         <div class="chips">${budgets.map(b => `<button class="chip" data-budget="${b.id}" aria-pressed="false">${b.label}</button>`).join("")}</div>
       </div></section>
 
-      <section class="section" id="properties" style="padding-top:8px"><div class="wrap">
-        <div class="head"><div><p class="eyebrow">Our properties</p><h2>Homes, villas and plots</h2></div><span class="muted" id="count"></span></div>
+      <section class="section" id="properties" style="padding-top:4px"><div class="wrap">
+        <div class="head"><div><p class="eyebrow">Projects</p><h2>Homes, villas and plots</h2></div>
+          <div class="head-r"><span class="muted" id="count"></span>${select("selSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}</div></div>
         <div class="grid" id="grid"></div>
+        <div class="more"><button class="btn ghost" id="more">Show more</button><a class="btn" href="#/map">See them on the map</a></div>
+      </div></section>
+
+      <section class="section band"><div class="wrap teaser">
+        <div>
+          <p class="eyebrow">Map search</p>
+          <h2>Every project, <em class="accent">pinned.</em></h2>
+          <ul class="hl" style="margin:18px 0 26px">
+            <li>Each pin shows the starting price</li>
+            <li>Filter by area, budget, BHK and builder</li>
+            <li>Move the map, the list follows</li>
+            <li>Tap a pin for photos and WhatsApp</li>
+          </ul>
+          <a class="btn" href="#/map">Open the map</a>
+        </div>
+        <a href="#/map" class="teaser-map" aria-label="Open the map"><div id="teaserMap"></div></a>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        <div class="head"><div><p class="eyebrow">Top areas</p><h2>Where ${esc(state.city)} is growing</h2></div></div>
+        <div class="areas">${areaCounts.map(([a, n]) => `<a class="area" href="#/area/${encodeURIComponent(a)}"><b>${esc(a)}</b><span>${n} project${n > 1 ? "s" : ""}</span><i>→</i></a>`).join("")}</div>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        <p class="eyebrow">Before you sign</p>
+        <h2 style="max-width:720px">Four questions we answer for every buyer</h2>
+        <div class="qs">
+          ${[["Is the price right?", "We compare the quote with other projects nearby."],
+             ["Will the commute work?", "We check the drive at the hours you travel."],
+             ["What does the brochure skip?", "Possession date, RERA status, what's extra."],
+             ["What's the real total?", "Price, GST, stamp duty, parking: one number."]]
+            .map(([q, a]) => `<div class="q"><b>${q}</b><span class="muted">${a}</span><a href="${waLink(`Hi Dwell Well, I have a question: ${q}`)}" target="_blank" rel="noopener">Ask us →</a></div>`).join("")}
+        </div>
+      </div></section>
+
+      <section class="section" id="emi"><div class="wrap emi">
+        <div><p class="eyebrow">EMI calculator</p><h2>What will you <em class="accent">pay each month?</em></h2>
+          <p class="muted">A quick estimate. Your bank's rate and charges decide the final number.</p></div>
+        <form class="form calc" id="calc">
+          <label>Home price (₹ lakh)<input type="number" name="price" value="120" min="10" step="5"></label>
+          <label>Down payment (%)<input type="number" name="down" value="20" min="0" max="90" step="5"></label>
+          <label>Interest rate (% a year)<input type="number" name="rate" value="8.5" min="1" max="20" step="0.1"></label>
+          <label>Years<input type="number" name="years" value="20" min="1" max="30"></label>
+          <output id="emiOut" class="emi-out"></output>
+        </form>
       </div></section>
 
       <section class="section"><div class="wrap">
         <p class="eyebrow">How it works</p>
+        <h2 style="margin-bottom:22px">From first look to <em class="accent">house keys</em></h2>
         <div class="steps">
-          <div><b>1 · Browse</b><span class="muted">Shortlist homes by area, type and budget.</span></div>
-          <div><b>2 · Brochure</b><span class="muted">Download it or get it on WhatsApp.</span></div>
-          <div><b>3 · Visit</b><span class="muted">Pick a day and time. We confirm on WhatsApp.</span></div>
-          <div><b>4 · Decide</b><span class="muted">We help with price, paperwork and loans.</span></div>
+          <div><b>1 · Shortlist</b><span class="muted">On the map or the list, by area and budget.</span></div>
+          <div><b>2 · Compare</b><span class="muted">Cost sheets and floor plans on WhatsApp.</span></div>
+          <div><b>3 · Visit</b><span class="muted">Pick a day. We take you to the site.</span></div>
+          <div><b>4 · Book</b><span class="muted">Price, paperwork and home loan, handled with you.</span></div>
         </div>
+      </div></section>
+
+      <section class="section"><div class="wrap">
+        <p class="eyebrow">Builders</p>
+        <div class="builders">${builders.map(([b, n]) => `<button class="chip" data-builder="${esc(b)}">${esc(b)} <span>${n}</span></button>`).join("")}</div>
       </div></section>`;
+
     renderGrid();
-    document.getElementById("q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
-    document.getElementById("selType").addEventListener("change", e => { state.type = e.target.value; renderGrid(); });
-    document.getElementById("selBudget").addEventListener("change", e => { state.budget = e.target.value; renderGrid(); });
-    app.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { state.type = state.type === t.dataset.type ? "all" : t.dataset.type; renderGrid(); }));
-    app.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => { state.budget = c.dataset.budget; renderGrid(); }));
-    if (type) document.getElementById("properties").scrollIntoView();
-    else window.scrollTo(0, 0);
+    const q = document.getElementById("q");
+    q.addEventListener("input", e => { state.q = e.target.value; state.shown = 12; renderGrid(); });
+    q.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); });
+    document.getElementById("selType").addEventListener("change", e => { state.type = e.target.value; state.shown = 12; renderGrid(); });
+    document.getElementById("selBudget").addEventListener("change", e => { state.budget = e.target.value; state.shown = 12; renderGrid(); });
+    document.getElementById("selSort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
+    document.getElementById("go").addEventListener("click", e => { e.preventDefault(); document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); });
+    document.getElementById("more").addEventListener("click", () => { state.shown += 12; renderGrid(); });
+    app.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { state.type = state.type === t.dataset.type ? "all" : t.dataset.type; state.shown = 12; renderGrid(); }));
+    app.querySelectorAll("[data-budget]").forEach(c => c.addEventListener("click", () => { state.budget = c.dataset.budget; state.shown = 12; renderGrid(); }));
+    app.querySelectorAll("[data-builder]").forEach(c => c.addEventListener("click", () => { state.q = c.dataset.builder; q.value = state.q; state.shown = 12; renderGrid(); document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); }));
+    bindCity(() => home());
+    bindCalc();
+    // Two small static maps: hero card + teaser
+    if (window.L) {
+      const mini = (id, zoom) => {
+        const m = L.map(id, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, attributionControl: false });
+        tileLayer("Dark").addTo(m);
+        cp.forEach(p => L.circleMarker([p.lat, p.lng], { radius: p.own ? 6 : 4, weight: 1, color: "#f4f4f5", fillColor: p.own ? "#92b6ca" : "#4a7690", fillOpacity: .95 }).addTo(m));
+        m.setView(centre[state.city], zoom);
+      };
+      mini("heroMap", 9); mini("teaserMap", 10);
+    }
+    if (scrollTo) document.getElementById(scrollTo)?.scrollIntoView(); else window.scrollTo(0, 0);
   }
 
-  function visitForm(p) {
-    const days = [];
-    const d = new Date();
-    for (let i = 1; i <= 7; i++) {
-      const x = new Date(d); x.setDate(d.getDate() + i);
-      days.push(x.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }));
+  function renderGrid() {
+    const list = filtered();
+    const grid = document.getElementById("grid");
+    grid.innerHTML = list.length ? list.slice(0, state.shown).map(card).join("")
+      : `<div class="empty" style="grid-column:1/-1">Nothing matches yet. <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">Tell us what you need on WhatsApp</a>.</div>`;
+    document.getElementById("count").textContent = `${list.length} of ${cityProps().length} projects`;
+    document.getElementById("more").hidden = list.length <= state.shown;
+    document.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.type === state.type));
+    document.querySelectorAll("[data-budget]").forEach(c => c.setAttribute("aria-pressed", c.dataset.budget === state.budget));
+  }
+
+  function bindCity(rerender) {
+    app.querySelectorAll("[data-city]").forEach(b => b.addEventListener("click", () => {
+      if (state.city === b.dataset.city) return;
+      state.city = b.dataset.city; state.q = ""; state.shown = 12; state.area = null; rerender();
+    }));
+  }
+
+  function bindCalc() {
+    const f = document.getElementById("calc"), out = document.getElementById("emiOut");
+    const run = () => {
+      const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, parseFloat(x) || 0]));
+      const loan = v.price * 1e5 * (1 - v.down / 100), r = v.rate / 1200, n = v.years * 12;
+      const emi = r ? loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : loan / n;
+      const inr = x => "₹" + Math.round(x).toLocaleString("en-IN");
+      out.innerHTML = `<span class="small">Monthly EMI</span><strong>${isFinite(emi) ? inr(emi) : "–"}</strong><span class="small">Loan ${inr(loan)} · total interest ${isFinite(emi) ? inr(emi * n - loan) : "–"}</span>
+        <a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(`Hi Dwell Well, I'm looking at homes around ₹${v.price} lakh. Can you help with a home loan?`)}">Get loan help on WhatsApp</a>`;
+    };
+    f.addEventListener("input", run); run();
+  }
+
+  /* ---------- Map page ---------- */
+  function mapPage(area) {
+    state.area = area || null;
+    document.title = area ? `${area} projects on the map | Dwell Well Estates` : "Map search | Dwell Well Estates";
+    document.body.classList.add("mapmode");
+    app.innerHTML = `
+      <div class="mapbar"><div class="mapbar-in">
+        ${cityToggle()}
+        <input id="mq" type="search" placeholder="Project, area or builder" aria-label="Search" value="${esc(state.q)}">
+        ${select("mType", [{ id: "all", label: "All types" }, ...types.map(t => ({ id: t, label: t === "Townships" ? "Pre-launch" : t }))], state.type, "Type")}
+        ${select("mBudget", budgets, state.budget, "Budget")}
+        ${select("mBhk", bhks, state.bhk, "BHK")}
+        ${select("mZone", [{ id: "all", label: "All zones" }, ...zones.map(z => ({ id: z, label: z }))], state.zone, "Zone")}
+        ${select("mSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}
+        ${area ? `<a class="chip on" href="#/map">${esc(area)} ✕</a>` : ""}
+      </div></div>
+      <div class="split" id="split" data-view="list">
+        <aside class="mlist"><div class="mhead"><b id="mcount"></b><label class="small"><input type="checkbox" id="inView" ${state.inView ? "checked" : ""}> Search as I move the map</label></div><div id="mitems"></div></aside>
+        <div class="mwrap"><div id="map"></div>
+          <div class="mstyles" role="group" aria-label="Map style">${Object.keys(tiles).map((t, i) => `<button data-style="${t}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
+          <div class="legend"><span><i class="pin own sm"></i>DwellWell pick</span><span><i class="pin sm"></i>Project</span><span class="small">Pins mark the area, not the exact site</span></div>
+        </div>
+      </div>
+      <div class="mtoggle"><button id="toList">List</button><button id="toMap">Map</button></div>`;
+
+    makeMap("map");
+    let first = true;
+    const refresh = () => {
+      const all = filtered();
+      drawPins(all, first || !state.inView); first = false;
+      const list = all;
+      document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"}`;
+      document.getElementById("mitems").innerHTML = list.length ? list.map(p => `
+        <a class="mitem" href="#/p/${p.slug}" data-slug="${p.slug}">
+          <div class="mimg">${img(p.photos[0], "120px")}</div>
+          <div><small>${esc(p.locality)} · ${esc(p.type)}</small><b>${esc(p.name)}</b><span class="by">${esc(p.builder)}</span><span class="pr">${esc(p.priceLabel)}</span></div>
+          ${p.own ? `<em>Pick</em>` : ""}
+        </a>`).join("") : `<div class="empty">No project matches. Clear a filter or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`;
+      if (state.inView) inViewOnly();
+    };
+    const inViewOnly = () => { const b = map.getBounds(); renderListOnly(filtered().filter(p => b.contains([p.lat, p.lng]))); };
+    const set = (k, v) => { state[k] = v; refresh(); };
+    document.getElementById("mq").addEventListener("input", e => set("q", e.target.value));
+    document.getElementById("mType").addEventListener("change", e => set("type", e.target.value));
+    document.getElementById("mBudget").addEventListener("change", e => set("budget", e.target.value));
+    document.getElementById("mBhk").addEventListener("change", e => set("bhk", e.target.value));
+    document.getElementById("mZone").addEventListener("change", e => set("zone", e.target.value));
+    document.getElementById("mSort").addEventListener("change", e => set("sort", e.target.value));
+    document.getElementById("inView").addEventListener("change", e => { state.inView = e.target.checked; refresh(); });
+    map.on("moveend", () => { if (state.inView) inViewOnly(); });
+    function renderListOnly(list) {
+      document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"} in this view`;
+      const items = document.getElementById("mitems");
+      [...items.querySelectorAll(".mitem")].forEach(el => el.hidden = !list.some(p => p.slug === el.dataset.slug));
     }
+    bindCity(() => mapPage());
+    app.querySelectorAll("[data-style]").forEach(b => b.addEventListener("click", () => {
+      app.querySelectorAll("[data-style]").forEach(x => x.setAttribute("aria-pressed", x === b));
+      map.removeLayer(base);
+      base = tileLayer(b.dataset.style).addTo(map);
+      document.getElementById("split").classList.toggle("light", b.dataset.style !== "Dark");
+    }));
+    // List hover lights the pin; pin open scrolls the list
+    const items = document.getElementById("mitems");
+    items.addEventListener("mouseover", e => { const el = e.target.closest(".mitem"); if (!el) return; const m = markers[el.dataset.slug]; if (m) { m.setIcon(pinIcon(bySlug(el.dataset.slug), true)); m.setZIndexOffset(1000); } });
+    items.addEventListener("mouseout", e => { const el = e.target.closest(".mitem"); if (!el) return; const m = markers[el.dataset.slug]; if (m) { m.setIcon(pinIcon(bySlug(el.dataset.slug), false)); m.setZIndexOffset(0); } });
+    map.on("popupopen", e => { const slug = Object.keys(markers).find(s => markers[s] === e.popup._source); const el = slug && items.querySelector(`[data-slug="${slug}"]`); if (el) { items.querySelectorAll(".mitem.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
+    const split = document.getElementById("split");
+    document.getElementById("toList").addEventListener("click", () => split.dataset.view = "list");
+    document.getElementById("toMap").addEventListener("click", () => { split.dataset.view = "map"; setTimeout(() => map.invalidateSize(), 50); });
+    refresh();
+    setTimeout(() => map.invalidateSize(), 100);
+    window.scrollTo(0, 0);
+    track("map_open", { area: area || null });
+  }
+
+  /* ---------- Property page ---------- */
+  function visitForm(p) {
+    const days = [], d = new Date();
+    for (let i = 1; i <= 7; i++) { const x = new Date(d); x.setDate(d.getDate() + i); days.push(x.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })); }
     return `<form class="form" id="visit">
-      ${p ? "" : `<label>Property<select name="prop">${properties.map(x => `<option>${esc(x.name)}</option>`).join("")}<option>Not sure yet</option></select></label>`}
+      ${p ? "" : `<label>Property<select name="prop">${cityProps().map(x => `<option>${esc(x.name)}</option>`).join("")}<option>Not sure yet</option></select></label>`}
       <label>Day<select name="day">${days.map(x => `<option>${x}</option>`).join("")}</select></label>
       <label>Time<select name="slot"><option>Morning (10am–12pm)</option><option>Afternoon (12–4pm)</option><option>Evening (4–7pm)</option></select></label>
       <label>Your name<input name="name" required autocomplete="name" placeholder="Name"></label>
@@ -149,41 +401,43 @@
       <span class="small">Opens WhatsApp with your request ready to send to Dwell Well Estates.</span>
     </form>`;
   }
-
   function bindVisit(p) {
     const f = document.getElementById("visit");
     f.addEventListener("submit", e => {
       e.preventDefault();
       const v = Object.fromEntries(new FormData(f));
-      const prop = p ? p.name : v.prop;
       track("visit_request", { slug: p ? p.slug : null });
-      window.open(waLink(`Hi Dwell Well, I'd like to book a site visit.\nProperty: ${prop}\nDay: ${v.day}\nTime: ${v.slot}\nName: ${v.name}`), "_blank", "noopener");
+      window.open(waLink(`Hi Dwell Well, I'd like to book a site visit.\nProperty: ${p ? p.name : v.prop}\nDay: ${v.day}\nTime: ${v.slot}\nName: ${v.name}`), "_blank", "noopener");
     });
   }
+  const km = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
   function detail(p) {
-    document.title = `${p.name} | Dwell Well Estates`;
+    document.title = `${p.name}, ${p.locality} | Dwell Well Estates`;
     track("view", { slug: p.slug });
-    app.onclick = e => { const t = e.target.closest(".thumb"); if (t) document.getElementById("mainPhoto").innerHTML = photo(p, true, +t.dataset.i, "(max-width: 900px) 100vw, 60vw"); };
+    const near = props.filter(x => x !== p && x.city === p.city).map(x => [x, km(p, x)]).sort((a, b) => a[1] - b[1]).slice(0, 3);
     app.innerHTML = `
       <div class="wrap">
-        <p class="crumbs"><a href="#/">All properties</a> · <a href="#/type/${p.type}">${p.type}</a> · ${esc(p.name)}</p>
+        <p class="crumbs"><a href="#/">Home</a> · <a href="#/area/${encodeURIComponent(p.locality)}">${esc(p.locality)}</a> · ${esc(p.name)}</p>
         <div class="detail">
           <div>
-            <div id="mainPhoto">${photo(p, true, 0, "(max-width: 900px) 100vw, 60vw")}</div>
-            <div class="gallery">${[0, 1, 2].map(i => `<button type="button" class="thumb" data-i="${i}" aria-label="Show photo ${i + 1}">${photo({ ...p, hue: p.hue + (i - 1) * 20 }, false, i, "33vw", false)}</button>`).join("")}</div>
-            <p class="eyebrow" style="margin-top:24px">${esc(p.locality)} · ${esc(p.area)}</p>
+            <div id="mainPhoto">${photo(p, 0, "(max-width: 900px) 100vw, 60vw", { eager: true })}</div>
+            <div class="gallery">${[0, 1, 2].map(i => `<button type="button" class="thumb" data-i="${i}" aria-label="Show photo ${i + 1}">${photo(p, i, "20vw", { badges: false, note: false })}</button>`).join("")}</div>
+            <p class="eyebrow" style="margin-top:24px">${esc(p.locality)} · ${esc(p.zone)} ${esc(p.city)}</p>
             <h1 style="font-size:clamp(34px,5vw,56px)">${esc(p.name)}</h1>
             <p class="muted" style="font-size:18px">${esc(p.tagline)}</p>
             <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt>Status</dt><dd>${esc(p.status)}</dd></div></dl>
-            <nav class="tabs" aria-label="On this page"><a href="#hl" data-jump>Highlights</a><a href="#price" data-jump>Price</a><a href="#loc" data-jump>Location</a><a href="#book" data-jump>Site visit</a></nav>
+            <nav class="tabs" aria-label="On this page"><a href="#hl" data-jump>Highlights</a><a href="#price" data-jump>Price</a><a href="#loc" data-jump>Location</a><a href="#nearby" data-jump>Nearby</a><a href="#book" data-jump>Site visit</a></nav>
             <h3 id="hl">Highlights</h3>
             <ul class="hl" style="margin:12px 0 28px">${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
             <h3 id="price">Units and prices</h3>
             <table class="units" style="margin:12px 0 8px"><tr><th>Type</th><th>Size</th><th>Price</th></tr>${p.units.map(u => `<tr><td>${esc(u.type)}</td><td>${esc(u.size)}</td><td>${esc(u.price)}</td></tr>`).join("")}</table>
             <p class="small">Need the full cost sheet? <a href="${waLink(`Hi Dwell Well, please send the full cost sheet for ${p.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>.</p>
             <h3 id="loc" style="margin-top:28px">Location</h3>
-            <p class="muted">${esc(p.locality)}, ${esc(p.area)}, Bengaluru. <a href="https://www.google.com/maps/search/${encodeURIComponent(p.name + " " + p.locality + " Bengaluru")}" target="_blank" rel="noopener">Open in Google Maps</a></p>
+            <div id="dmap" class="dmap"></div>
+            <p class="small">${esc(p.locality)}, ${esc(p.city)}. The pin marks the area. <a href="https://www.google.com/maps/search/${encodeURIComponent(p.name + " " + p.locality + " " + p.city)}" target="_blank" rel="noopener">Find the exact site in Google Maps</a></p>
+            <h3 id="nearby" style="margin-top:28px">Nearby projects</h3>
+            <div class="grid near">${near.map(([x]) => card(x)).join("")}</div>
           </div>
           <aside class="side" id="book">
             <div class="small">Starting price</div>
@@ -191,14 +445,21 @@
             <a class="btn" href="#/p/${p.slug}/brochure">Download brochure</a>
             <a class="btn ghost" href="${waLink(`Hi Dwell Well, please send me the brochure for ${p.name}.`)}" target="_blank" rel="noopener">Get brochure on WhatsApp</a>
             <button class="btn ghost" data-share="${p.slug}">Share this property</button>
-            <hr style="border:0;border-top:1px solid var(--line);width:100%">
+            <hr>
             <strong>Book a site visit</strong>
             ${visitForm(p)}
           </aside>
         </div>
       </div>`;
+    app.querySelectorAll(".thumb").forEach(t => t.addEventListener("click", () => { document.getElementById("mainPhoto").innerHTML = photo(p, +t.dataset.i, "(max-width: 900px) 100vw, 60vw"); }));
     bindVisit(p);
     app.querySelectorAll("[data-jump]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); }));
+    if (window.L) {
+      makeMap("dmap", { static: false });
+      map.scrollWheelZoom.disable();
+      drawPins([p, ...near.map(n => n[0])], true);
+      markers[p.slug].setIcon(pinIcon(p, true));
+    }
     window.scrollTo(0, 0);
   }
 
@@ -213,15 +474,15 @@
       </div>
       <article class="brochure">
         <img src="https://davidfrazer07-netizen.github.io/dwellwell-estates/assets/brand/logo-lockup.png" alt="Dwell Well Estates" style="height:46px;width:auto;margin-bottom:24px" onerror="this.remove()">
-        ${photo(p, false, 0, "100vw")}
-        <p class="eyebrow" style="color:var(--blue);margin-top:22px">${esc(p.locality)} · ${esc(p.area)}</p>
+        ${photo(p, 0, "100vw", { note: false })}
+        <p class="eyebrow" style="color:var(--blue);margin-top:22px">${esc(p.locality)} · ${esc(p.city)}</p>
         <h1>${esc(p.name)}</h1>
         <p style="font-size:18px;color:#555">${esc(p.tagline)}</p>
         <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         <h3>Highlights</h3><ul class="hl" style="margin:10px 0 22px">${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
         <h3>Units and prices</h3>
         <table class="units" style="margin:10px 0 22px"><tr><th>Type</th><th>Size</th><th>Price</th></tr>${p.units.map(u => `<tr><td>${esc(u.type)}</td><td>${esc(u.size)}</td><td>${esc(u.price)}</td></tr>`).join("")}</table>
-        <p style="border-top:2px solid #1e1c1d;padding-top:12px"><strong>Dwell Well Estate Pvt Ltd</strong> · Book a site visit on WhatsApp ${esc(phone)}<br><span style="font-size:12px;color:#666">Prices marked * are indicative. Registration, stamp duty and statutory charges extra.</span></p>
+        <p style="border-top:2px solid #1e1c1d;padding-top:12px"><strong>Dwell Well Estate Pvt Ltd</strong> · Book a site visit on WhatsApp ${esc(phone)}<br><span style="font-size:12px;color:#666">Prices marked * are indicative "from" prices. GST, registration, stamp duty and statutory charges extra. Sample photos.</span></p>
       </article>`;
     window.scrollTo(0, 0);
   }
@@ -230,26 +491,29 @@
     document.title = "Book a site visit | Dwell Well Estates";
     app.innerHTML = `<section class="hero"><div class="wrap" style="max-width:520px">
       <p class="eyebrow">Site visit</p><h1 style="font-size:48px">Book a <em class="accent">site visit.</em></h1>
-      <p class="lede">Pick the property, day and time. We confirm on WhatsApp.</p>${visitForm(null)}</div></section>`;
+      <p class="lede">Pick the project, day and time. We confirm on WhatsApp and go with you.</p>${visitForm(null)}</div></section>`;
     bindVisit(null);
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Router ---------- */
   function route() {
+    document.body.classList.remove("mapmode");
+    if (map) { map.remove(); map = null; }
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    if (parts[0] === "p" && bySlug(parts[1])) return parts[2] === "brochure" ? brochure(bySlug(parts[1])) : detail(bySlug(parts[1]));
-    if (parts[0] === "type" && types.includes(parts[1])) return home(parts[1]);
+    document.querySelectorAll(".nav ul a").forEach(a => a.classList.toggle("on", location.hash.startsWith(a.getAttribute("href"))));
+    if (parts[0] === "p" && bySlug(parts[1])) { const p = bySlug(parts[1]); state.city = p.city; return parts[2] === "brochure" ? brochure(p) : detail(p); }
+    if (parts[0] === "map") return mapPage();
+    if (parts[0] === "area" && D.geo[parts[1]]) { const p = props.find(x => x.locality === parts[1]); if (p) state.city = p.city; return mapPage(parts[1]); }
+    if (parts[0] === "type" && types.includes(parts[1])) { state.type = parts[1]; return home("properties"); }
     if (parts[0] === "visit") return visitPage();
-    if (location.hash === "#properties" && document.getElementById("grid")) return;
-    home();
+    if (["#properties", "#emi"].includes(location.hash) && document.getElementById("grid")) return;
+    home(location.hash === "#emi" ? "emi" : null);
   }
-
-  document.addEventListener("click", e => {
-    const b = e.target.closest("[data-share]");
-    if (b) share(bySlug(b.dataset.share));
-  });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (b) { e.preventDefault(); share(bySlug(b.dataset.share)); } });
   document.getElementById("fab").href = waLink("Hi Dwell Well, I'm interested in a property.");
   document.getElementById("footPhone").textContent = `WhatsApp ${phone}`;
+  document.getElementById("footCount").textContent = `${props.length} projects · Bengaluru`;
   window.addEventListener("hashchange", route);
   route();
 })();
