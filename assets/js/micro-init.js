@@ -3,7 +3,6 @@
   "use strict";
   if (!window.MI) return;
   function enhance(root) {
-    root.querySelectorAll(".btn").forEach(function (b) { b.setAttribute("data-mi-magnetic", ""); });
     root.querySelectorAll(".photo.has-img").forEach(function (p) { p.classList.add("mi-skel"); });
     root.querySelectorAll(".seg").forEach(function (s) { s.setAttribute("data-mi-pill", "label|input:checked + label"); });
     root.querySelectorAll("nav.tabs").forEach(function (t) {
