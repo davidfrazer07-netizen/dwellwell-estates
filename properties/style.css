@@ -80,6 +80,11 @@ em.accent { font-style: italic; color: var(--blue-2); }
 /* Photo placeholder (until DwellWell sends real photos) */
 .photo { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(160deg, hsl(var(--h) 22% 30%), hsl(var(--h) 18% 16%)); overflow: hidden; }
 .photo::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: 0; height: 62%; background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 22px, transparent 22px 30px), repeating-linear-gradient(0deg, rgba(255,255,255,.06) 0 14px, transparent 14px 26px); border-top: 2px solid rgba(255,255,255,.18); }
+.photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.photo.has-img::before { display: none; }
+.photo .note { z-index: 1; text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.thumb { all: unset; cursor: pointer; display: block; }
+.thumb:focus-visible .photo { outline: 2px solid var(--ivory, #fff); outline-offset: 2px; }
 .photo .badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; flex-wrap: wrap; }
 .photo .badges span { background: rgba(30,28,29,.8); border: 1px solid var(--line); font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 9px; border-radius: 999px; }
 .photo .note { position: absolute; bottom: 8px; right: 10px; font-size: 10px; color: rgba(255,255,255,.55); }

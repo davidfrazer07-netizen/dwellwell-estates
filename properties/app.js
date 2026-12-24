@@ -37,11 +37,18 @@
     catch (e) { prompt("Copy this link", url); }
   }
 
-  const photo = (p, note = true) => `
-    <div class="photo" style="--h:${p.hue}">
-      <div class="badges">${p.badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>
-      ${note ? `<span class="note">Photo to be added</span>` : ""}
+  // Placeholder photos are 3840px (4K); phones and cards load a smaller size of the same picture.
+  const sized = (u, w) => u.replace(/\/3840px-/, `/${w}px-`);
+  const img = (u, sizes, eager) => `<img src="${sized(u, 1280)}" srcset="${sized(u, 960)} 960w, ${sized(u, 1920)} 1920w, ${u} 3840w" sizes="${sizes}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const photo = (p, note = true, i = 0, sizes = "(max-width: 700px) 100vw, 50vw", badges = true) => {
+    const u = (p.photos || [])[i];
+    return `
+    <div class="photo${u ? " has-img" : ""}" style="--h:${p.hue}">
+      ${u ? img(u, sizes, /60vw|^100vw$/.test(sizes)) : ""}
+      ${badges ? `<div class="badges">${p.badges.map(b => `<span>${esc(b)}</span>`).join("")}</div>` : ""}
+      ${note ? `<span class="note">${u ? "Placeholder photo" : "Photo to be added"}</span>` : ""}
     </div>`;
+  };
 
   function card(p) {
     return `<article class="card">
@@ -157,13 +164,14 @@
   function detail(p) {
     document.title = `${p.name} | Dwell Well Estates`;
     track("view", { slug: p.slug });
+    app.onclick = e => { const t = e.target.closest(".thumb"); if (t) document.getElementById("mainPhoto").innerHTML = photo(p, true, +t.dataset.i, "(max-width: 900px) 100vw, 60vw"); };
     app.innerHTML = `
       <div class="wrap">
         <p class="crumbs"><a href="#/">All properties</a> · <a href="#/type/${p.type}">${p.type}</a> · ${esc(p.name)}</p>
         <div class="detail">
           <div>
-            ${photo(p)}
-            <div class="gallery">${photo(p, false)}${photo({ ...p, hue: p.hue + 20, badges: [] }, false)}${photo({ ...p, hue: p.hue - 20, badges: [] }, false)}</div>
+            <div id="mainPhoto">${photo(p, true, 0, "(max-width: 900px) 100vw, 60vw")}</div>
+            <div class="gallery">${[0, 1, 2].map(i => `<button type="button" class="thumb" data-i="${i}" aria-label="Show photo ${i + 1}">${photo({ ...p, hue: p.hue + (i - 1) * 20 }, false, i, "33vw", false)}</button>`).join("")}</div>
             <p class="eyebrow" style="margin-top:24px">${esc(p.locality)} · ${esc(p.area)}</p>
             <h1 style="font-size:clamp(34px,5vw,56px)">${esc(p.name)}</h1>
             <p class="muted" style="font-size:18px">${esc(p.tagline)}</p>
@@ -205,7 +213,7 @@
       </div>
       <article class="brochure">
         <img src="https://davidfrazer07-netizen.github.io/dwellwell-estates/assets/brand/logo-lockup.png" alt="Dwell Well Estates" style="height:46px;width:auto;margin-bottom:24px" onerror="this.remove()">
-        ${photo(p, false)}
+        ${photo(p, false, 0, "100vw")}
         <p class="eyebrow" style="color:var(--blue);margin-top:22px">${esc(p.locality)} · ${esc(p.area)}</p>
         <h1>${esc(p.name)}</h1>
         <p style="font-size:18px;color:#555">${esc(p.tagline)}</p>

@@ -8,6 +8,7 @@ window.DW = {
   properties: [
     {
       slug: "divyasree-the-quiet-side",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Modern_apartment_building_%28Unsplash%29.jpg/3840px-Modern_apartment_building_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Living_room_%28Unsplash%29.jpg/3840px-Living_room_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Blue_white_kitchen_interior_%28Unsplash%29.jpg/3840px-Blue_white_kitchen_interior_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "DivyaSree The Quiet Side",
       type: "Apartments",
       locality: "Yelahanka",
@@ -24,6 +25,7 @@ window.DW = {
     },
     {
       slug: "nikoo-homes-9",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Apartment_High_Rise_Building_%28Unsplash%29.jpg/3840px-Apartment_High_Rise_Building_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Cozy_interior_with_a_sofa_%28Unsplash%29.jpg/3840px-Cozy_interior_with_a_sofa_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Kitchen_%28Unsplash%29.jpg/3840px-Kitchen_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Nikoo Homes 9, Bhartiya Garden Hill",
       type: "Apartments",
       locality: "Bagalur",
@@ -40,6 +42,7 @@ window.DW = {
     },
     {
       slug: "sobha-oakshire",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/9/98/Cozy_white_house_%28Unsplash%29.jpg/3840px-Cozy_white_house_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Forest_house_%28Unsplash%29.jpg/3840px-Forest_house_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9f/Minimal_creative_interior_%28Unsplash%29.jpg/3840px-Minimal_creative_interior_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Sobha Oakshire",
       type: "Villas",
       locality: "Devanahalli",
@@ -56,6 +59,7 @@ window.DW = {
     },
     {
       slug: "bulwark-highgrove",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Tree_in_green_wheat_field_%28Unsplash%29.jpg/3840px-Tree_in_green_wheat_field_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Field_in_sunrise_%28Unsplash%29.jpg/3840px-Field_in_sunrise_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/Kleefeld_field_landscape_%28Unsplash%29.jpg/3840px-Kleefeld_field_landscape_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Bulwark Highgrove",
       type: "Plots",
       locality: "Devanahalli",
@@ -76,6 +80,7 @@ window.DW = {
     },
     {
       slug: "prestige-park-lane",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Blue_and_orange_apartment_%28Unsplash%29.jpg/3840px-Blue_and_orange_apartment_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/NY_loft_bedroom_%28Unsplash%29.jpg/3840px-NY_loft_bedroom_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Spacious_interior_windows_%28Unsplash%29.jpg/3840px-Spacious_interior_windows_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Prestige Park Lane",
       type: "Apartments",
       locality: "KIADB Tech Park Phase 2",
@@ -95,6 +100,7 @@ window.DW = {
     },
     {
       slug: "karle-vario",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Red_apartment_building_%28Unsplash%29.jpg/3840px-Red_apartment_building_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/2/27/Home_Sweet_Home_Pt._4_%28Unsplash%29.jpg/3840px-Home_Sweet_Home_Pt._4_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/93/White_room_decoration_%28Unsplash%29.jpg/3840px-White_room_decoration_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Karle Vario",
       type: "Apartments",
       locality: "Bengaluru",
@@ -114,6 +120,7 @@ window.DW = {
     },
     {
       slug: "purva-atmosphere",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Brown_apartment_building_%28Unsplash%29.jpg/3840px-Brown_apartment_building_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Kitchen_%28Unsplash%29.jpg/3840px-Kitchen_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ea/Living_room_%28Unsplash%29.jpg/3840px-Living_room_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Purva Atmosphere",
       type: "Apartments",
       locality: "Thanisandra",
@@ -133,6 +140,7 @@ window.DW = {
     },
     {
       slug: "embassy-yelahanka",
+      photos: ["https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/House_and_Mountain_%28Unsplash%29.jpg/3840px-House_and_Mountain_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/House_on_a_hill_%28Unsplash%29.jpg/3840px-House_on_a_hill_%28Unsplash%29.jpg", "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Wheat_Field_%28Unsplash%29.jpg/3840px-Wheat_Field_%28Unsplash%29.jpg"], // placeholders: public-domain Unsplash photos via Wikimedia Commons, not this project
       name: "Embassy Group township",
       type: "Townships",
       locality: "Yelahanka",
