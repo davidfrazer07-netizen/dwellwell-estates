@@ -153,7 +153,7 @@
   }
 
   /* ---------- Home ---------- */
-  const DIRECTORS = [{"name": "Shaik Salman", "role": "Client & Investor Relations", "bio": "Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.", "img": "shaik-salman", "pos": "28% 0%", "tel": "+919663505055", "show": "+91 96635 05055"}, {"name": "Abdul Azeem", "role": "Sourcing & Portfolio Acquisition", "bio": "Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.", "img": "abdul-azeem", "pos": "19.8% 1%", "tel": "+919148502930", "show": "+91 91485 02930"}, {"name": "Abu Talha", "role": "Business Strategy & Deal Structuring", "bio": "Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.", "img": "abu-talha", "pos": "18.9% 1%", "tel": "+919148512930", "show": "+91 91485 12930"}];
+  const DIRECTORS = [{"name": "Shaik Salman", "role": "Client & Investor Relations", "bio": "Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.", "img": "shaik-salman", "pos": "28% 0%", "tel": "+919663505055", "show": "+91 96635 05055", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Abdul Azeem", "role": "Sourcing & Portfolio Acquisition", "bio": "Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.", "img": "abdul-azeem", "pos": "19.8% 1%", "tel": "+919148502930", "show": "+91 91485 02930", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Abu Talha", "role": "Business Strategy & Deal Structuring", "bio": "Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.", "img": "abu-talha", "pos": "18.9% 1%", "tel": "+919148512930", "show": "+91 91485 12930", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Jathan Antony", "role": "Business Development & Sales Strategy · 10+ years in sales", "title": "Business Development Manager", "bio": "Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio.", "img": "jathan-antony", "pos": "-51px -5px", "psize": "281px auto", "tel": "+918904280680", "show": "+91 89042 80680"}];
   function home(scrollTo) {
     state.area = null; state.zone = "all";
     document.title = "Dwell Well Estates | New homes in Bengaluru, on one map";
@@ -239,14 +239,17 @@
           <div><b>Rent</b><p>Furnished and unfurnished homes, with moves as fast as the same day.</p></div>
           <div><b>Invest</b><p>Pre-launch access and plotted developments on North Bengaluru’s growth corridors.</p></div>
         </div>
-        <div id="directors" class="dir-head"><p class="eyebrow">Our directors</p>
+        <div id="directors" class="dir-head pc-head"><div><p class="eyebrow">Our people</p>
           <h2>The people behind <em class="accent">every home.</em></h2></div>
-        <div class="directors">
-          ${DIRECTORS.map(d => `<article class="director">
-            <div class="dphoto" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.jpeg');background-position:${d.pos}"></div>
-            <p class="role">${esc(d.role)}</p><h3>${esc(d.name)}</h3><p class="title">Managing Director</p>
+          <div class="pc-nav"><button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button></div></div>
+        <div class="pc-rail" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
+          ${DIRECTORS.map(d => `<article class="pcard">
+            <div class="pc-top"><div class="photo" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.jpeg');background-size:${d.psize};background-position:${d.pos}"></div>
+              <div><h3>${esc(d.name)}</h3><p class="title">${esc(d.title)}</p></div></div>
+            <p class="role">${esc(d.role)}</p>
             <p class="bio">${esc(d.bio)}</p>
-            <a class="call" href="tel:${d.tel}"><span>Call</span>${esc(d.show)}</a></article>`).join("")}
+            <div class="pc-actions"><a class="pc-btn" href="tel:${d.tel}">Call ${esc(d.show.replace('+91 ',''))}</a><a class="pc-btn ghost" href="https://wa.me/${d.tel.replace('+','')}" target="_blank" rel="noopener">WhatsApp</a></div>
+          </article>`).join("")}
         </div>
       </div></section>
 
@@ -542,3 +545,8 @@
   window.addEventListener("hashchange", route);
   route();
 })();
+
+// Contact card rail arrows (26 Dec 2026)
+document.addEventListener("click", e => { const b = e.target.closest(".pc-arrow"); if (!b) return;
+  const r = document.querySelector(".pc-rail"); if (!r) return; const c = r.querySelector(".pcard");
+  r.scrollBy({ left: ((c ? c.getBoundingClientRect().width : 340) + 20) * (+b.dataset.dir), behavior: "smooth" }); });

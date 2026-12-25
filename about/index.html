@@ -16,7 +16,31 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css?v=202612150335">
 <link rel="stylesheet" href="../assets/css/micro.css?v=202612242220">
-<style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}</style>
+<style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}
+/* Contact cards that scroll sideways (26 Dec 2026) */
+.pc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.pc-nav { display: flex; gap: 10px; }
+.pc-arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ivory); font-size: 20px; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
+.pc-arrow:hover { border-color: var(--blue-2); background: rgba(255,255,255,.04); }
+.pc-arrow:active { transform: scale(.94); }
+.pc-arrow[disabled] { opacity: .3; cursor: default; }
+.pc-rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; margin-top: 48px; padding: 4px 24px 28px; scroll-padding: 0 24px; scrollbar-width: thin; scrollbar-color: var(--blue-2) transparent; }
+.pc-rail:focus-visible { outline: 2px solid var(--blue-2); outline-offset: -2px; }
+.pcard { flex: 0 0 360px; scroll-snap-align: start; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 20px; padding: 28px; display: flex; flex-direction: column; transition: border-color .25s, transform .25s; }
+.pcard:hover { border-color: var(--blue-2); transform: translateY(-4px); }
+.pc-top { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.pcard .photo { flex: 0 0 96px; width: 96px; height: 96px; border-radius: 50%; background-repeat: no-repeat; background-size: 316.8% auto; border: 1px solid var(--line); }
+.pcard h3 { font-size: 26px; margin: 0 0 4px; line-height: 1.1; }
+.pcard .title { font-size: 13px; color: var(--muted); margin: 0; }
+.pcard .role { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--blue-2); margin: 0 0 12px; }
+.pcard .bio { color: var(--ivory-2); font-size: 14px; line-height: 1.6; margin: 0 0 24px; flex: 1; display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; max-height: 8em; }
+.pc-actions { display: flex; gap: 10px; margin-top: auto; }
+.pc-btn { flex: 1; text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 10px; border-radius: 999px; background: var(--blue-2); color: var(--ink); white-space: nowrap; transition: transform .15s, opacity .2s; }
+.pc-btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
+.pc-btn:hover { opacity: .88; } .pc-btn:active { transform: scale(.96); }
+@media (max-width: 640px) { .pcard { flex-basis: 84vw; padding: 24px; } .pc-nav { display: none; } .pc-rail { gap: 14px; } }
+@media (prefers-reduced-motion: reduce) { .pc-rail { scroll-behavior: auto; } .pcard, .pcard:hover { transition: none; transform: none; } }
+</style>
 <style>
 /* About us page (added 25 Dec 2026) */
 .nav ul a.on { color: var(--ivory); }
@@ -106,55 +130,66 @@
 
   <section class="block" id="directors">
     <div class="wrap">
-      <div class="reveal">
-        <p class="eyebrow">Our directors</p>
-        <h2>The people behind <em class="accent">every home.</em></h2>
-      </div>
-      <div class="directors reveal">
-        <article class="director">
-          <div class="photo" role="img" aria-label="Shaik Salman" style="background-image:url('../assets/directors/shaik-salman.jpeg');background-position:28% 0%"></div>
-          <p class="role">Client &amp; Investor Relations</p>
-          <h3>Shaik Salman</h3>
-          <p class="title">Managing Director</p>
-          <p class="bio">Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.</p>
-          <a class="call" href="tel:+919663505055"><span>Call</span>+91 96635 05055</a>
-        </article>
-        <article class="director">
-          <div class="photo" role="img" aria-label="Abdul Azeem" style="background-image:url('../assets/directors/abdul-azeem.jpeg');background-position:19.8% 1%"></div>
-          <p class="role">Sourcing &amp; Portfolio Acquisition</p>
-          <h3>Abdul Azeem</h3>
-          <p class="title">Managing Director</p>
-          <p class="bio">Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.</p>
-          <a class="call" href="tel:+919148502930"><span>Call</span>+91 91485 02930</a>
-        </article>
-        <article class="director">
-          <div class="photo" role="img" aria-label="Abu Talha" style="background-image:url('../assets/directors/abu-talha.jpeg');background-position:18.9% 1%"></div>
-          <p class="role">Business Strategy &amp; Deal Structuring</p>
-          <h3>Abu Talha</h3>
-          <p class="title">Managing Director</p>
-          <p class="bio">Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.</p>
-          <a class="call" href="tel:+919148512930"><span>Call</span>+91 91485 12930</a>
-        </article>
+      <div class="reveal pc-head">
+        <div>
+          <p class="eyebrow">Our people</p>
+          <h2>The people behind <em class="accent">every home.</em></h2>
+        </div>
+        <div class="pc-nav" aria-label="Scroll the contact cards">
+          <button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button>
+          <button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button>
+        </div>
       </div>
     </div>
-  </section>
-
-  <section class="block" id="team">
-    <div class="wrap">
-      <div class="reveal">
-        <p class="eyebrow">Our team</p>
-        <h2>Growing the <em class="accent">portfolio.</em></h2>
-      </div>
-      <div class="team reveal">
-        <article class="director">
-          <div class="photo" role="img" aria-label="Jathan Antony" style="background-image:url('../assets/directors/jathan-antony.jpeg');background-position:-106px -11px"></div>
-          <p class="role">Business Development &amp; Sales Strategy · 10+ years in sales</p>
-          <h3>Jathan Antony</h3>
-          <p class="title">Business Development Manager</p>
-          <p class="bio">Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio. His feel for what each customer needs has turned many first conversations into long-term associations.</p>
-          <a class="call" href="tel:+918904280680"><span>Call</span>+91 89042 80680</a>
+    <div class="pc-rail reveal" id="team" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
+        <article class="pcard">
+          <div class="pc-top">
+            <div class="photo" role="img" aria-label="Shaik Salman" style="background-image:url('../assets/directors/shaik-salman.jpeg');background-position:28% 0%"></div>
+            <div><h3>Shaik Salman</h3><p class="title">Managing Director</p></div>
+          </div>
+          <p class="role">Client &amp; Investor Relations</p>
+          <p class="bio">Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.</p>
+          <div class="pc-actions">
+            <a class="pc-btn" href="tel:+919663505055">Call 96635 05055</a>
+            <a class="pc-btn ghost" href="https://wa.me/919663505055" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
         </article>
-      </div>
+        <article class="pcard">
+          <div class="pc-top">
+            <div class="photo" role="img" aria-label="Abdul Azeem" style="background-image:url('../assets/directors/abdul-azeem.jpeg');background-position:19.8% 1%"></div>
+            <div><h3>Abdul Azeem</h3><p class="title">Managing Director</p></div>
+          </div>
+          <p class="role">Sourcing &amp; Portfolio Acquisition</p>
+          <p class="bio">Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.</p>
+          <div class="pc-actions">
+            <a class="pc-btn" href="tel:+919148502930">Call 91485 02930</a>
+            <a class="pc-btn ghost" href="https://wa.me/919148502930" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pc-top">
+            <div class="photo" role="img" aria-label="Abu Talha" style="background-image:url('../assets/directors/abu-talha.jpeg');background-position:18.9% 1%"></div>
+            <div><h3>Abu Talha</h3><p class="title">Managing Director</p></div>
+          </div>
+          <p class="role">Business Strategy &amp; Deal Structuring</p>
+          <p class="bio">Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.</p>
+          <div class="pc-actions">
+            <a class="pc-btn" href="tel:+919148512930">Call 91485 12930</a>
+            <a class="pc-btn ghost" href="https://wa.me/919148512930" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </article>
+        <article class="pcard">
+          <div class="pc-top">
+            <div class="photo" role="img" aria-label="Jathan Antony" style="background-image:url('../assets/directors/jathan-antony.jpeg');background-size:281px auto;background-position:-51px -5px"></div>
+            <div><h3>Jathan Antony</h3><p class="title">Business Development Manager</p></div>
+          </div>
+          <p class="role">Business Development &amp; Sales Strategy · 10+ years in sales</p>
+          <p class="bio">Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio. His feel for what each customer needs has turned many first conversations into long-term associations.</p>
+          <div class="pc-actions">
+            <a class="pc-btn" href="tel:+918904280680">Call 89042 80680</a>
+            <a class="pc-btn ghost" href="https://wa.me/918904280680" target="_blank" rel="noopener">WhatsApp</a>
+          </div>
+        </article>
     </div>
   </section>
 
@@ -200,5 +235,12 @@
 </script>
 <script src="../assets/js/micro.js?v=202612242215"></script>
 <script src="../assets/js/micro-init.js?v=202612242226"></script>
+<script>
+(function(){var r=document.querySelector('.pc-rail');if(!r)return;var bs=document.querySelectorAll('.pc-arrow');
+function step(){var c=r.querySelector('.pcard');return c?c.getBoundingClientRect().width+20:360;}
+function upd(){var m=r.scrollWidth-r.clientWidth-2;bs[0].disabled=r.scrollLeft<=2;bs[1].disabled=r.scrollLeft>=m;}
+bs.forEach(function(b){b.addEventListener('click',function(){r.scrollBy({left:step()*(+b.dataset.dir),behavior:'smooth'});});});
+r.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
+</script>
 </body>
 </html>
