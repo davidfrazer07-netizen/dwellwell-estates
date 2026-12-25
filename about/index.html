@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>About us | Dwell Well Estates, North Bengaluru</title>
-<meta name="description" content="About Dwell Well Estate Pvt Ltd, a North Bengaluru real estate partner, and the three directors behind every home: Shaik Salman, Abdul Azeem and Abu Talha.">
+<meta name="description" content="About Dwell Well Estate Pvt Ltd, a North Bengaluru real estate partner, and the people behind every home: directors Shaik Salman, Abdul Azeem and Abu Talha, and business development manager Jathan Antony.">
 <meta property="og:title" content="About Dwell Well Estates | The people behind every home">
-<meta property="og:description" content="Meet the directors of Dwell Well Estates, North Bengaluru.">
+<meta property="og:description" content="Meet the directors and team of Dwell Well Estates, North Bengaluru.">
 <meta property="og:image" content="../assets/brand/logo-badge.png">
 <meta name="theme-color" content="#1e1c1d">
 <link rel="icon" href="../assets/brand/favicon-64.png" type="image/png">
@@ -44,6 +44,14 @@
 .director .call:hover { color: var(--blue-2); }
 @media (min-width: 961px) { .director .role { min-height: 3.2em; } }
 @media (max-width: 960px) { .directors { grid-template-columns: 1fr; } .director { padding: 32px 24px; } .ab-hero { padding: 132px 0 64px; } }
+/* Team (added 26 Dec 2026): portrait framed from DwellWell's own team card */
+.team { display: grid; grid-template-columns: 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 56px; }
+.team .director { display: grid; grid-template-columns: 200px 1fr; column-gap: 40px; align-items: start; }
+.team .director .photo { grid-row: span 5; background-size: 585px auto; margin-bottom: 0; }
+.team .director p.bio { max-width: 720px; }
+.team .director .call { max-width: 720px; }
+@media (min-width: 961px) { .team .director .role { min-height: 0; } }
+@media (max-width: 760px) { .team .director { display: flex; } .team .director .photo { margin-bottom: 28px; } }
 </style>
 </head>
 <body data-wa="919148502930">
@@ -126,6 +134,25 @@
           <p class="title">Managing Director</p>
           <p class="bio">Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.</p>
           <a class="call" href="tel:+919148512930"><span>Call</span>+91 91485 12930</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="team">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">Our team</p>
+        <h2>Growing the <em class="accent">portfolio.</em></h2>
+      </div>
+      <div class="team reveal">
+        <article class="director">
+          <div class="photo" role="img" aria-label="Jathan Antony" style="background-image:url('../assets/directors/jathan-antony.jpeg');background-position:-106px -11px"></div>
+          <p class="role">Business Development &amp; Sales Strategy · 10+ years in sales</p>
+          <h3>Jathan Antony</h3>
+          <p class="title">Business Development Manager</p>
+          <p class="bio">Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio. His feel for what each customer needs has turned many first conversations into long-term associations.</p>
+          <a class="call" href="tel:+918904280680"><span>Call</span>+91 89042 80680</a>
         </article>
       </div>
     </div>
