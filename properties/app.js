@@ -176,9 +176,9 @@
             <div class="city-row"><span class="small">${props.length} handpicked projects across North, East, South, West and Central Bengaluru</span></div>
           </div>
           <div class="cta-cards">
-            <a class="cta-card map-card" href="#/map"><div id="heroMap" class="hero-map" aria-hidden="true"></div><div class="cc-t"><b>Search on the map</b><span>Every project pinned, with price</span></div><i>→</i></a>
-            <a class="cta-card" href="#emi"><div class="cc-t"><b>What will the EMI be?</b><span>Work it out in 10 seconds</span></div><i>→</i></a>
-            <a class="cta-card" href="#/visit"><div class="cc-t"><b>Book a site visit</b><span>Pick a day. We confirm on WhatsApp</span></div><i>→</i></a>
+            <a class="cta-card map-card" href="#/map"><div id="heroMap" class="hero-map" aria-hidden="true"></div><div class="cc-t"><b>Search on the map</b><span>Every project pinned, with price</span></div></a>
+            <a class="cta-card" href="#emi"><div class="cc-t"><b>What will the EMI be?</b><span>Work it out in 10 seconds</span></div></a>
+            <a class="cta-card" href="#/visit"><div class="cc-t"><b>Book a site visit</b><span>Pick a day. We confirm on WhatsApp</span></div></a>
           </div>
         </div>
       </div></section>
@@ -212,7 +212,7 @@
 
       <section class="section"><div class="wrap">
         <div class="head"><div><p class="eyebrow">Top areas</p><h2>Where ${esc(state.city)} is growing</h2></div></div>
-        <div class="areas">${areaCounts.map(([a, n]) => `<a class="area" href="#/area/${encodeURIComponent(a)}"><b>${esc(a)}</b><span>${n} project${n > 1 ? "s" : ""}</span><i>→</i></a>`).join("")}</div>
+        <div class="areas">${areaCounts.map(([a, n]) => `<a class="area" href="#/area/${encodeURIComponent(a)}"><b>${esc(a)}</b><span>${n} project${n > 1 ? "s" : ""}</span></a>`).join("")}</div>
       </div></section>
 
       <section class="section"><div class="wrap">
@@ -502,7 +502,7 @@
       <div class="wrap noprint" style="padding-top:18px;display:flex;gap:10px;flex-wrap:wrap">
         <a class="btn ghost sm" href="#/p/${p.slug}">← Back to property</a>
         <button class="btn sm" onclick="window.print()">Save as PDF</button>
-        <span class="small" style="align-self:center">On a phone: Share → Print → Save as PDF.</span>
+        <span class="small" style="align-self:center">On a phone: Share, then Print, then Save as PDF.</span>
       </div>
       <article class="brochure">
         <img src="https://davidfrazer07-netizen.github.io/dwellwell-estates/assets/brand/logo-lockup.png" alt="Dwell Well Estates" style="height:46px;width:auto;margin-bottom:24px" onerror="this.remove()">

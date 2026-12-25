@@ -1,0 +1,51 @@
+/* "Not vibecoded" pass (26 Dec 2026). Loaded last on every page.
+   No drop shadows, no frosted glass, small corners, no lift-on-hover, no decorative gradients or glow orbs,
+   no 3-boxes-in-a-row, no arrow or star characters. Photo shades stay: they keep text readable. */
+
+/* Drop shadows off (text shadows on photos stay for legibility) */
+*, *::before, *::after { box-shadow: none !important; }
+.intro .badge { filter: none !important; }
+.mitem.on { border-left-color: transparent; background: rgba(255,255,255,.04); }
+
+/* Frosted glass off: solid bars and panels */
+.nav.solid, header.nav, .formcard { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.nav.solid { background: #1e1c1d !important; }
+.formcard { background: #282526 !important; }
+
+/* Small, consistent corners (round photos, map pins and the WhatsApp button stay round) */
+.btn, .pc-btn, .pcard, .card, .cta-card, .mmenu, .mmenu a, .formcard, .field input, .field select, .field textarea,
+.form input, .form select, .form textarea, .chip, .tag, .pill, .q, .area, .photo, .band, .mtoggle, .mtoggle *, .search, .search *,
+.reviews blockquote, .emi, .calc, .detail *, .tabs a, .seg label, .seg, .hero-map, .browse a { border-radius: 4px !important; }
+
+/* No lift or zoom on hover: colour change only */
+.btn:hover, .pcard:hover, .card:hover, .cta-card:hover, .browse a:hover { transform: none !important; }
+.clus:hover { transform: translate(-50%, -50%) !important; }
+
+/* Decorative gradients and glow orbs off */
+.card .inner { background: var(--ink-2) !important; }
+.card .inner::after { display: none !important; }
+.stage { background: #1e1c1d !important; }
+.hero { background: var(--ink) !important; }
+.band { background: #222628 !important; }
+.photo { background: #2a2e30 !important; }
+.scrollcue i { background: var(--blue-mid, #5a879f) !important; animation: none !important; }
+
+/* Buy / Rent / Invest: a list, not three boxes in a row */
+.pillars { grid-template-columns: 1fr !important; background: none !important; border: 0 !important; border-top: 1px solid var(--line) !important; gap: 0 !important; }
+.pillars div { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 22px 0 !important; border-bottom: 1px solid var(--line); background: none !important; }
+@media (min-width: 761px) { .pillars div { grid-template-columns: 220px 1fr; align-items: baseline; gap: 24px; } .pillars p { margin: 0 !important; } }
+
+/* Reviews: one readable column, not three boxes */
+.reviews { grid-template-columns: 1fr !important; gap: 0 !important; max-width: 820px; border-top: 1px solid var(--line); }
+.reviews blockquote { background: none !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; padding: 28px 0 !important; }
+.stars { font-family: var(--sans) !important; font-size: 12px !important; letter-spacing: 3px !important; text-transform: uppercase; }
+
+/* Arrow characters out of links and the phone menu */
+.mmenu a::after { content: none !important; }
+.cta-card i { display: none !important; }
+
+/* Site-visit page list marker: a short rule instead of an em dash */
+.lp li::before { content: "" !important; display: inline-block; width: 14px; height: 1px; background: var(--blue-2); vertical-align: middle; margin-right: 12px; }
+
+/* Footer legal links */
+.legal-links a { color: inherit; }

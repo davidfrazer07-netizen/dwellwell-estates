@@ -28,7 +28,7 @@
     setTimeout(function () {
       var err = f.querySelector("#form-error");
       if (!btn || (err && !err.hidden) || btn.getAttribute("aria-busy")) return;
-      MI.progress(btn, { ms: 800, done: "WhatsApp opened ✓" });
+      MI.progress(btn, { ms: 800, done: "WhatsApp opened" });
     }, 0);
   });
   enhance(document);
