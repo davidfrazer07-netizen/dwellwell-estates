@@ -340,6 +340,8 @@
   }
 
   /* ---------- Map page ---------- */
+  // Map first (Dave, 26 Dec 2026): Map search opens on the map itself, zoomed into Bengaluru, not the list.
+  const MAP_START_ZOOM = 12;
   function mapPage(area) {
     state.area = area || null;
     document.title = area ? `${area} projects on the map | Dwell Well Estates` : "Map search | Dwell Well Estates";
@@ -355,7 +357,7 @@
         ${select("mSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}
         ${area ? `<a class="chip on" href="#/map">${esc(area)} ✕</a>` : ""}
       </div></div>
-      <div class="split" id="split" data-view="list">
+      <div class="split" id="split" data-view="map">
         <aside class="mlist"><div class="mhead"><b id="mcount"></b><label class="small"><input type="checkbox" id="inView" ${state.inView ? "checked" : ""}> Search as I move the map</label></div><div id="mitems"></div></aside>
         <div class="mwrap"><div id="map"></div>
           <div class="mstyles" role="group" aria-label="Map style">${Object.keys(tiles).map((t, i) => `<button data-style="${t}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
@@ -368,7 +370,10 @@
     let first = true;
     const refresh = () => {
       const all = filtered();
-      drawPins(all, first || !state.inView); first = false;
+      // First view: area pages fit their pins; plain Map search starts zoomed into Bengaluru.
+      drawPins(all, first ? !!area : !state.inView);
+      if (first && !area) map.setView(centre[state.city], MAP_START_ZOOM);
+      first = false;
       const list = all;
       document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"}`;
       document.getElementById("mitems").innerHTML = list.length ? list.map(p => `
