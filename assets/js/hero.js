@@ -1,7 +1,9 @@
 /* Dwell Well Estates: scroll-driven walk-through film for the hero, plus the project tunnel. No libraries.
    26 Dec 2026: the film is now built from 6 free-licence 4K photos (Unsplash License): approach, front door,
    foyer, living room, terrace, and out again at dusk. Each shot gets a slow camera push and they dissolve into
-   each other, so scrolling plays a "walk in, walk out" film. Large screens load 3840px photos (4K), phones 1600px. */
+   each other, so scrolling plays a "walk in, walk out" film. Large screens load 3840px photos (4K), phones 1600px.
+   26 Dec 2026 (fix): the opening shot now owns the intro part of the scroll (while "Welcome home" fades), and
+   shots 2 to 6 share the rest equally with a shorter dissolve, so shot 2 no longer hides behind the intro. */
 (function () {
   "use strict";
   // fx, fy = where the camera aims (fraction of the photo); z0 -> z1 = zoom over the shot (z1 < z0 pulls back)
@@ -80,15 +82,22 @@
     return true;
   }
 
-  // p (0..1) -> which shot, how far into it, and a dissolve into the next one over the last 30% of each shot
-  var FADE = 0.3;
+  // p (0..1) -> which shot, how far into it, and a dissolve into the next one over the last 25% of each shot.
+  // The opening shot owns the intro (p 0..INTRO, while "Welcome home" fades); the other shots share the rest equally.
+  var FADE = 0.25, INTRO = 0.22;
   function film(p, idle) {
     if (!N) return;
-    var pos = clamp(p, 0, 0.9999) * N, i = Math.floor(pos), t = pos - i;
+    p = clamp(p, 0, 0.9999);
+    var pos = N < 2 ? p : p < INTRO ? p / INTRO : 1 + ((p - INTRO) / (1 - INTRO)) * (N - 1);
+    var i = Math.floor(pos), t = pos - i;
     t = clamp(t + idle, 0, 1);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    if (!shot(i, t, 1)) { ctx.fillStyle = "#1e1c1d"; ctx.fillRect(0, 0, canvas.width, canvas.height); shot(0, 0, 1); }
+    if (!shot(i, t, 1)) {
+      // This photo is still loading: hold the nearest earlier one instead of jumping back to the first
+      ctx.fillStyle = "#1e1c1d"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (var j = i - 1; j >= 0; j--) { if (shot(j, 1, 1)) break; }
+    }
     if (i < N - 1 && t > 1 - FADE) shot(i + 1, 0, smooth((t - (1 - FADE)) / FADE));
   }
 
