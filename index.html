@@ -18,6 +18,23 @@
 <link rel="preload" as="image" href="assets/frames/f000.jpg">
 <link rel="stylesheet" href="assets/css/micro.css?v=202612242220">
 <style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}</style>
+<style>
+/* Site structure (26 Dec 2026): every page links to the properties listing */
+.nav .right { display: flex; align-items: center; gap: 14px; }
+.nav .m-only { display: none; font-size: 14px; font-weight: 700; text-decoration: none; color: var(--ivory); }
+@media (max-width: 860px) { .nav .m-only { display: inline; } }
+.chapter.final .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.chapter.final .cta .btn { margin-top: 28px; pointer-events: auto; }
+.browse { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 56px; }
+.browse a { background: var(--ink); padding: 36px 28px 32px; text-decoration: none; display: flex; flex-direction: column; gap: 8px; transition: background .3s; }
+.browse a:hover { background: var(--ink-2); }
+.browse b { font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; }
+.browse span { color: var(--muted); font-size: 15px; flex: 1; }
+.browse i { font-style: normal; font-size: 13px; font-weight: 700; color: var(--blue-2); margin-top: 14px; }
+.browse-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
+@media (max-width: 960px) { .browse { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .browse { grid-template-columns: 1fr; } .browse a { padding: 26px 22px; } .nav .right { gap: 10px; } }
+</style>
 </head>
 <body data-wa="919148502930">
 
@@ -27,12 +44,15 @@
       <img class="mark" src="assets/brand/logo-mark.png" alt="" width="64" height="38"><img class="word" src="assets/brand/logo-word.png" alt="DwellWell, Welcome Home" width="133" height="34">
     </a>
     <ul>
-      <li><a href="#projects">Projects</a></li>
+      <li><a href="properties/">Properties</a></li>
+      <li><a href="properties/#/map">Map search</a></li>
       <li><a href="about/">About us</a></li>
-      <li><a href="#reviews">Reviews</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
-    <a class="btn" href="visit/">Book a site visit</a>
+    <div class="right">
+      <a class="m-only" href="properties/">Properties</a>
+      <a class="btn" href="visit/">Book a site visit</a>
+    </div>
   </div>
 </header>
 
@@ -55,7 +75,7 @@
       <div class="chapter final" data-at="0.90">
         <span>Buy · Sell · Rent</span>
         <strong>Delivering homes,<br><em class="accent">since half a decade.</em></strong>
-        <a class="btn" href="#projects">See our projects</a>
+        <div class="cta"><a class="btn" href="properties/">See all properties</a><a class="btn ghost" href="#projects">Featured projects</a></div>
       </div>
       <div class="scrollcue" id="cue">Scroll<i></i></div>
       <div class="loader" id="loader">Loading 0%</div>
@@ -65,10 +85,10 @@
   </section>
 
   <!-- Projects: each one flies toward the camera as you scroll -->
-  <section class="showcase" id="projects" aria-label="Projects">
+  <section class="showcase" id="projects" aria-label="Featured projects">
     <div class="tunnel" id="tunnel">
       <div class="view">
-        <div class="head"><div class="wrap"><p class="eyebrow">Projects we represent</p></div></div>
+        <div class="head"><div class="wrap"><p class="eyebrow">Featured projects</p></div></div>
 
         <article class="card"><div class="inner">
           <p class="loc">Yelahanka · North Bengaluru</p>
@@ -141,6 +161,26 @@
     </div>
   </section>
 
+  <!-- Browse: the way into the full listing (apartments, villas, plots, pre-launch, map) -->
+  <section class="block" id="browse">
+    <div class="wrap">
+      <div class="reveal">
+        <p class="eyebrow">Browse properties</p>
+        <h2>Find your <em class="accent">next home.</em></h2>
+      </div>
+      <nav class="browse reveal" aria-label="Browse properties by type">
+        <a href="properties/#/type/Apartments"><b>Apartments</b><span>New launches and ready-to-move flats.</span><i>See apartments →</i></a>
+        <a href="properties/#/type/Villas"><b>Villas</b><span>Villa communities across Bengaluru.</span><i>See villas →</i></a>
+        <a href="properties/#/type/Plots"><b>Plots</b><span>Plotted developments on the growth corridors.</span><i>See plots →</i></a>
+        <a href="properties/#/type/Townships"><b>Pre-launch</b><span>Townships and early-access launches.</span><i>See pre-launch →</i></a>
+      </nav>
+      <div class="browse-cta reveal">
+        <a class="btn" href="properties/#/map">Search on the map</a>
+        <a class="btn ghost" href="properties/">See all properties</a>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="about">
     <div class="wrap split">
       <div class="reveal">
@@ -188,6 +228,7 @@
 <footer>
   <div class="wrap">
     <img class="lockup" src="assets/brand/logo-lockup.png" alt="DwellWell, Welcome Home" width="105" height="72">
+    <span><a href="properties/">Properties</a> · <a href="properties/#/map">Map search</a> · <a href="about/">About us</a> · <a href="visit/">Book a site visit</a></span>
     <span>© Dwell Well Estate Pvt Ltd · Your trusted real estate partner</span>
     <span>*Prices, availability and phase details are indicative and subject to change. Please verify RERA registration and approvals before booking.</span>
   </div>

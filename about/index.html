@@ -20,6 +20,10 @@
 <style>
 /* About us page (added 25 Dec 2026) */
 .nav ul a.on { color: var(--ivory); }
+.nav .right { display: flex; align-items: center; gap: 14px; }
+.nav .m-only { display: none; font-size: 14px; font-weight: 700; text-decoration: none; color: var(--ivory); }
+@media (max-width: 860px) { .nav .m-only { display: inline; } }
+@media (max-width: 520px) { .nav .right { gap: 10px; } }
 .ab-hero { position: relative; padding: 180px 0 96px; overflow: hidden; }
 .ab-hero::before { content: ""; position: absolute; inset: 0; background: url(../assets/poster.jpg) center/cover no-repeat; opacity: .22; }
 .ab-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(30,28,29,.4) 0%, var(--ink) 100%); }
@@ -50,12 +54,15 @@
       <img class="mark" src="../assets/brand/logo-mark.png" alt="" width="64" height="38"><img class="word" src="../assets/brand/logo-word.png" alt="DwellWell, Welcome Home" width="133" height="34">
     </a>
     <ul>
-      <li><a href="../#projects">Projects</a></li>
+      <li><a href="../properties/">Properties</a></li>
+      <li><a href="../properties/#/map">Map search</a></li>
       <li><a class="on" href="./" aria-current="page">About us</a></li>
-      <li><a href="../#reviews">Reviews</a></li>
-      <li><a href="../#contact">Contact</a></li>
+      <li><a href="#contact">Contact</a></li>
     </ul>
-    <a class="btn" href="../visit/">Book a site visit</a>
+    <div class="right">
+      <a class="m-only" href="../properties/">Properties</a>
+      <a class="btn" href="../visit/">Book a site visit</a>
+    </div>
   </div>
 </header>
 
@@ -65,7 +72,7 @@
       <p class="eyebrow">About us</p>
       <h1>In the era of home delivery, we’ve been <em class="accent">delivering homes.</em></h1>
       <p class="lede">Dwell Well Estate Pvt Ltd is a North Bengaluru real estate partner. We help families and investors buy, sell and rent homes, villas and plots, from Yelahanka and Thanisandra to Devanahalli and the airport corridor.</p>
-      <div class="ab-jump"><a class="btn" href="#directors">Meet our directors</a><a class="btn ghost" href="../visit/">Book a site visit</a></div>
+      <div class="ab-jump"><a class="btn" href="#directors">Meet our directors</a><a class="btn ghost" href="../properties/">See all properties</a></div>
     </div>
   </section>
 
@@ -144,6 +151,7 @@
 <footer>
   <div class="wrap">
     <img class="lockup" src="../assets/brand/logo-lockup.png" alt="DwellWell, Welcome Home" width="105" height="72">
+    <span><a href="../">Home</a> · <a href="../properties/">Properties</a> · <a href="../properties/#/map">Map search</a> · <a href="../visit/">Book a site visit</a></span>
     <span>© Dwell Well Estate Pvt Ltd · Your trusted real estate partner</span>
     <span>*Prices, availability and phase details are indicative and subject to change. Please verify RERA registration and approvals before booking.</span>
   </div>
