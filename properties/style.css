@@ -330,3 +330,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .pc-btn:hover { opacity: .88; } .pc-btn:active { transform: scale(.96); }
 @media (max-width: 640px) { .pcard { flex-basis: 84vw; padding: 24px; } .pc-nav { display: none; } .pc-rail { gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { .pc-rail { scroll-behavior: auto; } .pcard, .pcard:hover { transition: none; transform: none; } }
+
+/* People heading centred, arrows under it (26 Dec 2026) */
+.pc-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.pc-head .eyebrow { justify-content: center; }
+@media (min-width: 1200px) { .pc-rail .pcard { flex: 1 1 0; min-width: 0; } .pc-nav { display: none; } }

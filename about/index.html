@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Manrope:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="../assets/css/site.css?v=202612150335">
+<link rel="stylesheet" href="../assets/css/site.css?v=202612260440">
 <link rel="stylesheet" href="../assets/css/micro.css?v=202612242220">
 <style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}
 /* Contact cards that scroll sideways (26 Dec 2026); all 4 fit on wide screens, full bios shown */
@@ -46,6 +46,10 @@
 .pc-dots button.on { background: var(--blue-2); width: 22px; border-radius: 4px; }
 @media (max-width: 640px) { .pcard { flex-basis: 80vw; padding: 24px; } .pc-arrow { display: none; } .pc-rail { gap: 14px; } .pc-dots { display: flex; } }
 @media (prefers-reduced-motion: reduce) { .pc-rail { scroll-behavior: auto; } .pcard, .pcard:hover { transition: none; transform: none; } }
+
+/* People heading centred, arrows under it (26 Dec 2026) */
+.pc-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+.pc-head .eyebrow { justify-content: center; }
 </style>
 <style>
 /* About us page (added 25 Dec 2026) */
@@ -63,6 +67,7 @@
 .ab-jump { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 @media (max-width: 960px) { .ab-hero { padding: 132px 0 64px; } }
 </style>
+<link rel="stylesheet" href="../assets/css/menu.css?v=202612260430">
 </head>
 <body data-wa="919148502930">
 
@@ -72,13 +77,13 @@
       <img class="mark" src="../assets/brand/logo-mark.png" alt="" width="64" height="38"><img class="word" src="../assets/brand/logo-word.png" alt="DwellWell, Welcome Home" width="133" height="34">
     </a>
     <ul>
+      <li><a href="../">Home</a></li>
       <li><a href="../properties/">Properties</a></li>
       <li><a href="../properties/#/map">Map search</a></li>
-      <li><a class="on" href="./" aria-current="page">About us</a></li>
+      <li><a class="on" aria-current="page" href="./">About us</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
     <div class="right">
-      <a class="m-only" href="../properties/">Properties</a>
       <a class="btn" href="../visit/">Book a site visit</a>
     </div>
   </div>
@@ -236,5 +241,6 @@ var i=Math.round(r.scrollLeft/step());if(r.scrollLeft>=m-2)i=cards.length-1;ds.f
 bs.forEach(function(b){b.addEventListener('click',function(){r.scrollBy({left:step()*(+b.dataset.dir),behavior:'smooth'});});});
 r.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
 </script>
+<script src="../assets/js/menu.js?v=202612260430"></script>
 </body>
 </html>

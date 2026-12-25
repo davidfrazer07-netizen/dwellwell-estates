@@ -528,7 +528,9 @@
     document.body.classList.remove("mapmode");
     if (map) { map.remove(); map = null; }
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    document.querySelectorAll(".nav ul a").forEach(a => a.classList.toggle("on", location.hash.startsWith(a.getAttribute("href"))));
+    const h = location.hash || "#/", onMap = h.startsWith("#/map");
+    document.querySelectorAll(".nav ul a, .mmenu a").forEach(a => { const r = a.getAttribute("href");
+      a.classList.toggle("on", r === "#/map" ? onMap : r === "./" ? !onMap : false); });
     if (parts[0] === "p" && bySlug(parts[1])) { const p = bySlug(parts[1]); state.city = p.city; return parts[2] === "brochure" ? brochure(p) : detail(p); }
     if (parts[0] === "map") return mapPage();
     if (parts[0] === "area" && D.geo[parts[1]]) { const p = props.find(x => x.locality === parts[1]); if (p) state.city = p.city; return mapPage(parts[1]); }

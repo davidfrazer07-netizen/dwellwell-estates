@@ -20,6 +20,7 @@
 .nav .m-only { display: none; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--ivory-2); }
 @media (max-width: 860px) { .nav .m-only { display: inline; } }
 </style>
+<link rel="stylesheet" href="../assets/css/menu.css?v=202612260430">
 </head>
 <body>
 <header class="nav">
@@ -30,17 +31,12 @@
     </a>
     <ul>
       <li><a href="../">Home</a></li>
-      <li class="sep" aria-hidden="true"></li>
-      <li><a href="#/type/Apartments">Apartments</a></li>
-      <li><a href="#/type/Villas">Villas</a></li>
-      <li><a href="#/type/Plots">Plots</a></li>
-      <li><a href="#/type/Townships">Pre-launch</a></li>
+      <li><a class="on" aria-current="page" href="./">Properties</a></li>
       <li><a href="#/map">Map search</a></li>
-      <li class="sep" aria-hidden="true"></li>
       <li><a href="../about/">About us</a></li>
+      <li><a href="../about/#contact">Contact</a></li>
     </ul>
     <div class="right">
-      <a class="m-only" href="#/map">Map</a>
       <a class="btn sm" href="#/visit">Book a site visit</a>
     </div>
   </div>
@@ -68,5 +64,6 @@
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
 <script src="data.js"></script>
 <script src="app.js?v=202612260403"></script>
+<script src="../assets/js/menu.js?v=202612260430"></script>
 </body>
 </html>

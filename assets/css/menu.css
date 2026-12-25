@@ -1,0 +1,34 @@
+/* Shared site menu (26 Dec 2026). Phone first: a ☰ button opens a dropdown that grows from the button.
+   Laptop (861px+): the full link row shows and the button hides. Used by every page. */
+.nav .right { display: flex; align-items: center; gap: 10px; }
+.nav .m-only { display: none !important; }
+.burger { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid var(--line, rgba(243,239,231,.16)); background: rgba(30,28,29,.55); color: var(--ivory, #f3efe7); cursor: pointer; padding: 0;
+  -webkit-tap-highlight-color: transparent; transition: background .2s, border-color .2s, transform .15s; }
+.burger:active { transform: scale(.92); }
+.burger i, .burger i::before, .burger i::after { display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor; position: relative; transition: transform .3s cubic-bezier(.2,.8,.2,1), background .2s; }
+.burger i::before, .burger i::after { content: ""; position: absolute; left: 0; }
+.burger i::before { top: -6px; } .burger i::after { top: 6px; }
+.burger[aria-expanded="true"] { border-color: var(--blue-2, #8fb3c9); }
+.burger[aria-expanded="true"] i { background: transparent; }
+.burger[aria-expanded="true"] i::before { transform: translateY(6px) rotate(45deg); }
+.burger[aria-expanded="true"] i::after { transform: translateY(-6px) rotate(-45deg); }
+.mmenu { position: absolute; top: calc(100% + 8px); right: 12px; width: min(320px, calc(100vw - 24px)); z-index: 1001;
+  background: #232122; border: 1px solid var(--line, rgba(243,239,231,.16)); border-radius: 18px; padding: 10px; box-shadow: 0 24px 60px rgba(0,0,0,.5);
+  transform-origin: calc(100% - 22px) -8px; transform: scale(.6); opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .32s cubic-bezier(.2,.9,.25,1.15), opacity .2s, visibility 0s .32s; }
+.mmenu.open { transform: scale(1); opacity: 1; visibility: visible; pointer-events: auto; transition: transform .32s cubic-bezier(.2,.9,.25,1.15), opacity .2s, visibility 0s; }
+.mmenu a { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px; border-radius: 12px; text-decoration: none;
+  font-size: 17px; font-weight: 600; color: var(--ivory, #f3efe7); }
+.mmenu a::after { content: "→"; color: var(--muted, #9a958c); font-weight: 400; }
+.mmenu a:active, .mmenu a:hover { background: rgba(255,255,255,.05); }
+.mmenu a.on { color: var(--blue-2, #8fb3c9); }
+.mmenu a.cta { margin-top: 6px; justify-content: center; background: var(--blue, #4f7a94); color: #fff; }
+.mmenu a.cta::after { content: none; }
+.mmenu hr { border: 0; border-top: 1px solid var(--line, rgba(243,239,231,.16)); margin: 6px 4px; }
+@media (min-width: 861px) { .burger, .mmenu { display: none !important; } }
+@media (max-width: 860px) {
+  .nav ul { display: none !important; }
+  .nav .right > .btn:not(.keep) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .mmenu, .mmenu.open, .burger i, .burger i::before, .burger i::after { transition: none; } }
