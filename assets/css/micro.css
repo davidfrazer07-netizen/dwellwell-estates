@@ -5,8 +5,8 @@
 /* 1. Toggle Squash: <label class="mi-toggle"><input type="checkbox" role="switch"><span></span> Label</label> */
 .mi-toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
 .mi-toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.mi-toggle span { position: relative; width: 46px; height: 26px; border-radius: 99px; background: var(--mi-track); transition: background .25s; flex: none; }
-.mi-toggle span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 99px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .32s var(--mi-out); }
+.mi-toggle span { position: relative; width: 46px; height: 26px; border-radius: 4px; background: var(--mi-track); transition: background .25s; flex: none; }
+.mi-toggle span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 4px; background: #fff; transition: left .32s var(--mi-out); }
 .mi-toggle input:checked + span { background: var(--mi-accent); }
 .mi-toggle input:checked + span::after { left: 23px; }
 .mi-toggle span.mi-squash::after { animation: mi-squash .32s var(--mi-out); }
@@ -43,7 +43,7 @@
 
 /* 6. Button to Progress: micro.js MI.progress(btn) */
 .mi-prog.mi-prog { position: relative; overflow: hidden; isolation: isolate; box-sizing: border-box; transition: border-radius .35s var(--mi-out), max-height .35s var(--mi-out), color .2s; }
-.mi-prog.mi-bar { color: transparent !important; border-radius: 99px !important; }
+.mi-prog.mi-bar { color: transparent !important; border-radius: 4px !important; }
 .mi-prog i.mi-fill { position: absolute; inset: 0; z-index: -1; background: var(--mi-ink); opacity: .35; transform: scaleX(0); transform-origin: left; transition: transform var(--mi-ms, .9s) cubic-bezier(.4,0,.2,1); }
 .mi-prog.mi-bar i.mi-fill { transform: scaleX(1); }
 .mi-prog.mi-ok i.mi-fill { opacity: 0; transition: opacity .3s; }
@@ -53,7 +53,7 @@
 [data-mi-menu]:not(.mi-open) { transform: scale(.6); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .2s var(--mi-out), opacity .15s, visibility 0s .2s; }
 
 /* 8. Search Expand: <form class="mi-search"><button type="button" aria-label="Search">icon</button><input type="search"></form> */
-.mi-search { position: relative; display: inline-flex; align-items: center; width: 44px; height: 44px; border-radius: 99px; border: 1px solid var(--mi-track); overflow: hidden; transition: width .42s var(--mi-out); }
+.mi-search { position: relative; display: inline-flex; align-items: center; width: 44px; height: 44px; border-radius: 4px; border: 1px solid var(--mi-track); overflow: hidden; transition: width .42s var(--mi-out); }
 .mi-search button { all: unset; cursor: pointer; flex: none; width: 44px; height: 44px; display: grid; place-items: center; transition: transform .42s var(--mi-out); }
 .mi-search input { all: unset; min-width: 0; flex: 1; padding-right: 14px; opacity: 0; transform: translateX(14px); transition: opacity .25s .12s, transform .42s var(--mi-out); }
 .mi-search.mi-open { width: var(--mi-w, 260px); }
@@ -65,7 +65,7 @@
 .mi-bubble { position: absolute; bottom: calc(100% + 8px); left: 0; padding: 4px 9px; border-radius: 8px; background: var(--mi-accent); color: var(--mi-ink); font: 600 13px/1.2 system-ui, sans-serif; transform-origin: 50% 130%; translate: -50% 0; pointer-events: none; white-space: nowrap; }
 
 /* 10. Liquid Heart: <button class="mi-heart" aria-pressed="false" aria-label="Save"> (micro.js draws the SVG) */
-.mi-heart { all: unset; cursor: pointer; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 99px; }
+.mi-heart { all: unset; cursor: pointer; width: 40px; height: 40px; display: inline-grid; place-items: center; border-radius: 4px; }
 .mi-heart svg { width: 26px; height: 26px; overflow: visible; }
 .mi-heart .mi-outline { fill: none; stroke: currentColor; stroke-width: 1.8; }
 .mi-heart .mi-liquid { fill: var(--mi-accent); transform: translateY(26px); }
