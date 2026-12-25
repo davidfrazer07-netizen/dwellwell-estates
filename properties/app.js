@@ -189,7 +189,7 @@
       </div></section>
 
       <section class="section" id="properties" style="padding-top:4px"><div class="wrap">
-        <div class="head"><div><p class="eyebrow">Projects</p><h2>Homes, villas and plots</h2></div>
+        <div class="head"><div><h2>Homes, villas and plots</h2></div>
           <div class="head-r"><span class="muted" id="count"></span>${select("selSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}</div></div>
         <div class="grid" id="grid"></div>
         <div class="more"><button class="btn ghost" id="more">Show more</button><a class="btn" href="#/map">See them on the map</a></div>
@@ -197,7 +197,6 @@
 
       <section class="section band"><div class="wrap teaser">
         <div>
-          <p class="eyebrow">Map search</p>
           <h2>Every project, <em class="accent">pinned.</em></h2>
           <ul class="hl" style="margin:18px 0 26px">
             <li>Each pin shows the starting price</li>
@@ -211,7 +210,7 @@
       </div></section>
 
       <section class="section"><div class="wrap">
-        <div class="head"><div><p class="eyebrow">Top areas</p><h2>Where ${esc(state.city)} is growing</h2></div></div>
+        <div class="head"><div><h2>Where ${esc(state.city)} is growing</h2></div></div>
         <div class="areas">${areaCounts.map(([a, n]) => `<a class="area" href="#/area/${encodeURIComponent(a)}"><b>${esc(a)}</b><span>${n} project${n > 1 ? "s" : ""}</span></a>`).join("")}</div>
       </div></section>
 
@@ -239,7 +238,7 @@
           <div><b>Rent</b><p>Furnished and unfurnished homes, with moves as fast as the same day.</p></div>
           <div><b>Invest</b><p>Pre-launch access and plotted developments on North Bengaluru’s growth corridors.</p></div>
         </div>
-        <div id="directors" class="dir-head pc-head"><div><p class="eyebrow">Our people</p>
+        <div id="directors" class="dir-head pc-head"><div>
           <h2>The people behind <em class="accent">every home.</em></h2></div>
           <div class="pc-nav"><button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button></div></div>
         <div class="pc-rail" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
@@ -254,7 +253,7 @@
       </div></section>
 
       <section class="section" id="emi"><div class="wrap emi">
-        <div><p class="eyebrow">EMI calculator</p><h2>What will you <em class="accent">pay each month?</em></h2>
+        <div><h2>What will you <em class="accent">pay each month?</em></h2>
           <p class="muted">A quick estimate. Your bank's rate and charges decide the final number.</p></div>
         <form class="form calc" id="calc">
           <label>Home price (₹ lakh)<input type="number" name="price" value="120" min="10" step="5"></label>
@@ -522,7 +521,7 @@
   function visitPage() {
     document.title = "Book a site visit | Dwell Well Estates";
     app.innerHTML = `<section class="hero"><div class="wrap" style="max-width:520px">
-      <p class="eyebrow">Site visit</p><h1 style="font-size:48px">Book a <em class="accent">site visit.</em></h1>
+      <h1 style="font-size:48px">Book a <em class="accent">site visit.</em></h1>
       <p class="lede">Pick the project, day and time. We confirm on WhatsApp and go with you.</p>${visitForm(null)}</div></section>`;
     bindVisit(null);
     window.scrollTo(0, 0);

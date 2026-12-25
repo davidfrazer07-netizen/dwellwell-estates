@@ -16,6 +16,7 @@
 .btn, .pc-btn, .pcard, .card, .cta-card, .mmenu, .mmenu a, .formcard, .field input, .field select, .field textarea,
 .form input, .form select, .form textarea, .chip, .tag, .pill, .q, .area, .photo, .band, .mtoggle, .mtoggle *, .search, .search *,
 .reviews blockquote, .emi, .calc, .detail *, .tabs a, .seg label, .seg, .hero-map, .browse a { border-radius: 4px !important; }
+.pcard .photo, .director .photo, .dphoto { border-radius: 50% !important; }
 
 /* No lift or zoom on hover: colour change only */
 .btn:hover, .pcard:hover, .card:hover, .cta-card:hover, .browse a:hover { transform: none !important; }
@@ -27,7 +28,8 @@
 .stage { background: #1e1c1d !important; }
 .hero { background: var(--ink) !important; }
 .band { background: #222628 !important; }
-.photo { background: #2a2e30 !important; }
+.photo:not([role="img"]) { background-color: #2a2e30 !important; background-image: none; }
+.card:hover .photo img { transform: none !important; }
 .scrollcue i { background: var(--blue-mid, #5a879f) !important; animation: none !important; }
 
 /* Buy / Rent / Invest: a list, not three boxes in a row */
@@ -49,3 +51,40 @@
 
 /* Footer legal links */
 .legal-links a { color: inherit; }
+
+/* ---- Unslop round 2 (Charles Liu's 10 tips, 26 Dec 2026) ---- */
+
+/* Fewer hairlines: cards and lists separate by space and tone, not borders */
+.pcard, .card, .cta-card, .reviews blockquote, .formcard { border: 0 !important; }
+.pcard, .cta-card { background: #262425 !important; }
+.pcard:hover, .cta-card:hover, .card:hover { background: #2b292a !important; }
+.pillars, .reviews { border-top: 0 !important; }
+.pillars div, .reviews blockquote { border-bottom: 0 !important; }
+.pillars div { padding: 28px 0 !important; }
+.reviews blockquote { padding: 0 0 48px !important; }
+.nav.solid { border-bottom-color: transparent !important; }
+
+/* Clear hierarchy: one big primary button in the hero */
+.hero-cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin: 34px auto 0; pointer-events: auto; }
+.btn.big { font-size: 17px; padding: 18px 30px; }
+@media (max-width: 640px) { .hero-cta { flex-direction: column; align-items: stretch; width: 100%; max-width: 320px; } .btn.big { padding: 17px 22px; text-align: center; } }
+
+/* Room to breathe */
+body { line-height: 1.7; }
+.block { padding-top: clamp(96px, 12vw, 160px) !important; padding-bottom: clamp(96px, 12vw, 160px) !important; }
+.section { padding: 72px 0 !important; }
+.pcard .bio, .pillars p, .legal p { line-height: 1.75 !important; }
+.pcard { padding: 32px !important; }
+.lede, p.muted { line-height: 1.75; }
+
+/* Quiet tonal gradient instead of glow, with fine grain for texture */
+body { background: linear-gradient(180deg, #1e1c1d 0%, #211e1f 50%, #1c1b1c 100%) fixed !important; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 2000; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+
+/* Staggered entrance on the hero headline (uses `translate`, so the cursor depth below can use `transform`) */
+@keyframes dw-rise { from { opacity: 0; translate: 0 26px; } to { opacity: 1; translate: 0 0; } }
+.intro .badge, .intro h1, .intro > p, .hero-cta { animation: dw-rise .9s cubic-bezier(.2,.8,.2,1) backwards; }
+.intro .badge { animation-delay: .15s; } .intro h1 { animation-delay: .35s; } .intro > p { animation-delay: .6s; } .hero-cta { animation-delay: .8s; }
+.intro h1, .intro .badge, .intro > p { transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .intro .badge, .intro h1, .intro > p, .hero-cta { animation: none; } body::after { display: none; } }
