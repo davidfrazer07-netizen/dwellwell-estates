@@ -1,13 +1,19 @@
-/* Dwell Well Estates: scroll-driven 3D camera for the hero film and the project tunnel. No libraries. */
+/* Dwell Well Estates: scroll-driven walk-through film for the hero, plus the project tunnel. No libraries.
+   26 Dec 2026: the film is now built from 6 free-licence 4K photos (Unsplash License): approach, front door,
+   foyer, living room, terrace, and out again at dusk. Each shot gets a slow camera push and they dissolve into
+   each other, so scrolling plays a "walk in, walk out" film. Large screens load 3840px photos (4K), phones 1600px. */
 (function () {
   "use strict";
-  var FRAMES = 96;
-  // Screens that need 1400px or less of width get the 1280px set; larger screens get the 1920px set
-  var DIR = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2) <= 1400 ? "assets/frames-m/" : "assets/frames/";
+  // fx, fy = where the camera aims (fraction of the photo); z0 -> z1 = zoom over the shot (z1 < z0 pulls back)
+  var SHOTS = window.DW_SHOTS || [];
+  var N = SHOTS.length;
+  var W = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
+  var PX = W <= 1400 ? 1600 : W <= 2200 ? 2400 : 3840;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
   var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+  var smooth = function (t) { return t * t * (3 - 2 * t); };
 
   // Nav turns solid once the page moves
   var nav = document.getElementById("nav");
@@ -31,93 +37,59 @@
   var bar = document.getElementById("progress");
   var loaderEl = document.getElementById("loader");
   var chapters = [].slice.call(document.querySelectorAll(".chapter"));
-  var images = new Array(FRAMES);
+  var images = new Array(N);
   var loaded = 0;
-  var lastDrawn = -1;
 
-  function src(i) { return DIR + "f" + ("00" + i).slice(-3) + ".jpg"; }
+  function src(i) { return SHOTS[i].src + "?fm=jpg&q=80&fit=max&w=" + PX; }
 
-  // Load every 12th frame first so scrubbing works early, then fill the gaps
-  var order = [];
-  [8, 4, 2, 1].forEach(function (step) {
-    for (var i = 0; i < FRAMES; i += step) if (order.indexOf(i) < 0) order.push(i);
-  });
-  var queue = reduce ? [0] : order;
-  var inflight = 0;
+  // Opening shot first, then the rest in order
+  var queue = reduce ? [0] : SHOTS.map(function (_, i) { return i; });
   function pump() {
-    while (inflight < 6 && queue.length) {
-      (function (i) {
-        var img = new Image();
-        inflight++;
-        img.onload = function () { images[i] = img; loaded++; inflight--; progressLoad(); if (i === 0) draw(0, true); pump(); };
-        img.onerror = function () { inflight--; pump(); };
-        img.src = src(i);
-      })(queue.shift());
-    }
+    queue.forEach(function (i) {
+      var img = new Image();
+      img.decoding = "async";
+      img.onload = function () { images[i] = img; loaded++; progressLoad(); };
+      img.src = src(i);
+    });
   }
   function progressLoad() {
-    var pct = Math.round((loaded / (reduce ? 1 : FRAMES)) * 100);
+    var pct = Math.round((loaded / (reduce ? 1 : N)) * 100);
     loaderEl.textContent = "Loading " + pct + "%";
     if (pct >= 100) loaderEl.style.opacity = 0;
   }
 
   function sizeCanvas() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = screen.clientWidth, h = screen.clientHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    lastDrawn = -1;
+    canvas.width = Math.round(screen.clientWidth * dpr);
+    canvas.height = Math.round(screen.clientHeight * dpr);
   }
 
-  function nearest(i) {
-    if (images[i]) return images[i];
-    for (var d = 1; d < FRAMES; d++) {
-      if (images[i - d]) return images[i - d];
-      if (images[i + d]) return images[i + d];
-    }
-    return null;
-  }
-
-  function draw(i, force) {
-    if (i === lastDrawn && !force) return;
-    var img = nearest(i);
-    if (!img) return;
+  // Draw shot i at local time t (0..1) with opacity a: cover-fit, zoomed toward its aim point
+  function shot(i, t, a) {
+    var img = images[i], s = SHOTS[i];
+    if (!img || a <= 0) return false;
     var cw = canvas.width, ch = canvas.height;
+    var z = lerp(s.z0, s.z1, t);
+    var k = Math.max(cw / img.width, ch / img.height) * z;
+    var w = img.width * k, h = img.height * k;
+    var fx = lerp(s.fx0 == null ? s.fx : s.fx0, s.fx, t), fy = lerp(s.fy0 == null ? s.fy : s.fy0, s.fy, t);
+    var x = clamp(cw / 2 - fx * w, cw - w, 0), y = clamp(ch / 2 - fy * h, ch - h, 0);
+    ctx.globalAlpha = a;
+    ctx.drawImage(img, x, y, w, h);
+    ctx.globalAlpha = 1;
+    return true;
+  }
+
+  // p (0..1) -> which shot, how far into it, and a dissolve into the next one over the last 30% of each shot
+  var FADE = 0.3;
+  function film(p, idle) {
+    if (!N) return;
+    var pos = clamp(p, 0, 0.9999) * N, i = Math.floor(pos), t = pos - i;
+    t = clamp(t + idle, 0, 1);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    var s = Math.max(cw / img.width, ch / img.height);
-    var w = img.width * s, h = img.height * s;
-    geo = { img: img, x: (cw - w) / 2, y: (ch - h) / 2, s: s };
-    ctx.drawImage(img, geo.x, geo.y, w, h);
-    if (images[i]) lastDrawn = i;
-  }
-
-  /* ---------- Water: while the page is still, only the pool ripples ---------- */
-  // The pool's outline in the opening frame, as fractions of the frame (x, y)
-  var POOL = [[0.245, 0.726], [0.835, 0.726], [0.998, 0.84], [0.998, 0.875], [0.03, 0.875], [0.03, 0.86]];
-  var geo = null;
-  function ripple(amount, now) {
-    if (!geo) return;
-    var img = geo.img, s = geo.s, t = now / 1000;
-    var dpr = canvas.width / Math.max(1, screen.clientWidth);
-    var px = function (f) { return geo.x + f * img.width * s; };
-    var py = function (f) { return geo.y + f * img.height * s; };
-    var top = py(0.726), bottom = py(0.875), span = bottom - top;
-    ctx.save();
-    ctx.beginPath();
-    POOL.forEach(function (pt, k) { k ? ctx.lineTo(px(pt[0]), py(pt[1])) : ctx.moveTo(px(pt[0]), py(pt[1])); });
-    ctx.closePath();
-    ctx.clip();
-    var step = Math.max(2, Math.round(2 * dpr));
-    for (var y = Math.floor(top); y < bottom; y += step) {
-      var depth = (y - top) / span; // 0 = far edge, 1 = near edge: nearer water moves more
-      var amp = amount * dpr * (0.8 + depth * 2.6);
-      var dx = Math.sin(y * 0.05 / dpr + t * 1.7) * amp + Math.sin(y * 0.13 / dpr - t * 2.6) * amp * 0.45;
-      var dy = Math.sin(y * 0.08 / dpr + t * 2.1) * amp * 0.35;
-      var sy = (y - geo.y + dy) / s;
-      ctx.drawImage(img, 0, sy, img.width, step / s, geo.x + dx, y, img.width * s, step);
-    }
-    ctx.restore();
+    if (!shot(i, t, 1)) { ctx.fillStyle = "#1e1c1d"; ctx.fillRect(0, 0, canvas.width, canvas.height); shot(0, 0, 1); }
+    if (i < N - 1 && t > 1 - FADE) shot(i + 1, 0, smooth((t - (1 - FADE)) / FADE));
   }
 
   function heroProgress() {
@@ -126,32 +98,23 @@
     return span > 0 ? clamp(-r.top / span, 0, 1) : 0;
   }
 
-  function renderHero(p) {
-    // The film is the full-screen background from the start; scrolling pushes the camera in with a slow 3D drift
+  function renderHero(p, now) {
     var a = ease(clamp(p / 0.35, 0, 1));
     var b = clamp((p - 0.35) / 0.65, 0, 1);
-    var scale = 1.03 + a * 0.07 + b * 0.05;
-    var rx = Math.sin(a * Math.PI) * 2.5, ry = Math.sin(p * Math.PI * 1.5) * 2;
-    screen.style.transform = "translate(-50%,-50%) translate3d(0,0," + a * 60 + "px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(" + scale + ")";
+    var scale = 1.03 + a * 0.04 + b * 0.02;
+    var rx = Math.sin(a * Math.PI) * 1.5, ry = Math.sin(p * Math.PI * 1.5) * 1.2;
+    screen.style.transform = "translate(-50%,-50%) translate3d(0,0," + a * 40 + "px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(" + scale + ")";
 
-    // The film only moves when the page scrolls; at the very top the pool water ripples on its own
-    var idx = Math.round(p * (FRAMES - 1));
+    // At the very top the camera breathes slowly toward the house, so the opening shot never sits frozen
     var still = 1 - clamp(p / 0.02, 0, 1);
-    if (still > 0 && images[0]) {
-      draw(idx, true);
-      ripple(still, performance.now());
-      lastDrawn = -1; // repaint a clean frame once the ripples stop
-    } else {
-      draw(idx);
-    }
+    var idle = still * (0.5 - 0.5 * Math.cos(now / 4000)) * 0.35;
+    film(p, idle);
 
-    // The title rushes past the camera as we push in
     var ti = clamp(p / 0.2, 0, 1);
     intro.style.transform = "translateZ(" + ti * 900 + "px)";
     intro.style.opacity = 1 - ease(ti);
     cue.style.opacity = 1 - clamp(p * 12, 0, 1);
 
-    // Chapters arrive from depth, hold, then fly past
     chapters.forEach(function (el, idx) {
       var at = parseFloat(el.getAttribute("data-at"));
       var last = idx === chapters.length - 1;
@@ -184,9 +147,9 @@
     var active = Math.round(q * (cards.length - 1));
     var narrow = window.innerWidth < 760;
     cards.forEach(function (card, i) {
-      var d = cam - i * DEPTH; // 0 = in focus, negative = far away, positive = flown past
+      var d = cam - i * DEPTH;
       var side = i % 2 ? 1 : -1;
-      var x = narrow ? 0 : side * clamp(-d / DEPTH, 0, 2) * 14; // vw, drifts to centre as it approaches
+      var x = narrow ? 0 : side * clamp(-d / DEPTH, 0, 2) * 14;
       var ry = narrow ? 0 : side * clamp(-d / DEPTH, 0, 2) * -9;
       var o = d < 0 ? clamp(1 + d / (DEPTH * 2.2), 0, 1) : clamp(1 - (d - 150) / (DEPTH * 0.4), 0, 1);
       card.style.transform = "translate3d(" + x + "vw,0," + d + "px) rotateY(" + ry + "deg)";
@@ -211,25 +174,26 @@
     tunnel.querySelector(".view").style.padding = "160px 0 60px";
     cards.forEach(function (c) { c.style.cssText = "position:relative;left:auto;top:auto;margin:0 auto 32px;opacity:1;transform:none"; c.firstElementChild.style.transform = "none"; });
     countEl.style.display = "none";
-    window.addEventListener("resize", function () { sizeCanvas(); draw(0, true); });
+    var still = function () { sizeCanvas(); film(0, 0); };
+    images[0] ? still() : setTimeout(function wait() { images[0] ? still() : setTimeout(wait, 200); }, 200);
+    window.addEventListener("resize", still);
     return;
   }
 
   /* ---------- Main loop: ease toward the scroll target for a camera-like glide ---------- */
   var cur = { h: 0, t: 0 };
-  function frame() {
+  function frame(now) {
     var th = heroProgress(), tt = tunnelProgress();
     cur.h += (th - cur.h) * 0.12;
     cur.t += (tt - cur.t) * 0.1;
     if (Math.abs(th - cur.h) < 0.0004) cur.h = th;
     if (Math.abs(tt - cur.t) < 0.0004) cur.t = tt;
-    renderHero(cur.h);
+    renderHero(cur.h, now || 0);
     renderTunnel(cur.t);
     requestAnimationFrame(frame);
   }
 
-  // Jump straight to the scroll position, skipping the glide (used after in-page anchor jumps and for screenshots)
-  window.dwSnap = function () { cur.h = heroProgress(); cur.t = tunnelProgress(); renderHero(cur.h); renderTunnel(cur.t); };
+  window.dwSnap = function () { cur.h = heroProgress(); cur.t = tunnelProgress(); renderHero(cur.h, 0); renderTunnel(cur.t); };
   window.addEventListener("hashchange", function () { setTimeout(window.dwSnap, 50); });
 
   sizeCanvas();
