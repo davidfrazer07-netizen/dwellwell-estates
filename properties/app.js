@@ -153,6 +153,7 @@
   }
 
   /* ---------- Home ---------- */
+  const DIRECTORS = [{"name": "Shaik Salman", "role": "Client & Investor Relations", "bio": "Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.", "img": "shaik-salman", "pos": "28% 0%", "tel": "+919663505055", "show": "+91 96635 05055"}, {"name": "Abdul Azeem", "role": "Sourcing & Portfolio Acquisition", "bio": "Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.", "img": "abdul-azeem", "pos": "19.8% 1%", "tel": "+919148502930", "show": "+91 91485 02930"}, {"name": "Abu Talha", "role": "Business Strategy & Deal Structuring", "bio": "Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.", "img": "abu-talha", "pos": "18.9% 1%", "tel": "+919148512930", "show": "+91 91485 12930"}];
   function home(scrollTo) {
     state.area = null; state.zone = "all";
     document.title = "Dwell Well Estates | New homes in Bengaluru, on one map";
@@ -223,6 +224,29 @@
              ["What does the brochure skip?", "Possession date, RERA status, what's extra."],
              ["What's the real total?", "Price, GST, stamp duty, parking: one number."]]
             .map(([q, a]) => `<div class="q"><b>${q}</b><span class="muted">${a}</span><a href="${waLink(`Hi Dwell Well, I have a question: ${q}`)}" target="_blank" rel="noopener">Ask us →</a></div>`).join("")}
+        </div>
+      </div></section>
+
+      <section class="section" id="about"><div class="wrap">
+        <div class="about-split">
+          <div><p class="eyebrow">About us</p>
+            <h2>In the era of home delivery, we’ve been <em class="accent">delivering homes.</em></h2></div>
+          <div><p class="lede">Dwell Well Estate Pvt Ltd is a North Bengaluru real estate partner. We help families and investors buy, sell and rent homes, villas and plots.</p>
+            <p class="lede">Our name says everything: a home with the best location, at the best price, on the best deal.</p></div>
+        </div>
+        <div class="pillars">
+          <div><b>Buy</b><p>New launches, ready-to-move homes, villas and plots.</p></div>
+          <div><b>Rent</b><p>Furnished and unfurnished homes, with moves as fast as the same day.</p></div>
+          <div><b>Invest</b><p>Pre-launch access and plotted developments on North Bengaluru’s growth corridors.</p></div>
+        </div>
+        <div id="directors" class="dir-head"><p class="eyebrow">Our directors</p>
+          <h2>The people behind <em class="accent">every home.</em></h2></div>
+        <div class="directors">
+          ${DIRECTORS.map(d => `<article class="director">
+            <div class="dphoto" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.jpeg');background-position:${d.pos}"></div>
+            <p class="role">${esc(d.role)}</p><h3>${esc(d.name)}</h3><p class="title">Managing Director</p>
+            <p class="bio">${esc(d.bio)}</p>
+            <a class="call" href="tel:${d.tel}"><span>Call</span>${esc(d.show)}</a></article>`).join("")}
         </div>
       </div></section>
 
@@ -507,6 +531,7 @@
     if (parts[0] === "area" && D.geo[parts[1]]) { const p = props.find(x => x.locality === parts[1]); if (p) state.city = p.city; return mapPage(parts[1]); }
     if (parts[0] === "type" && types.includes(parts[1])) { state.type = parts[1]; return home("properties"); }
     if (parts[0] === "visit") return visitPage();
+    if (parts[0] === "about") return home("about");
     if (["#properties", "#emi"].includes(location.hash) && document.getElementById("grid")) return;
     home(location.hash === "#emi" ? "emi" : null);
   }
