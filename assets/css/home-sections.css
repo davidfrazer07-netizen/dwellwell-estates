@@ -120,3 +120,8 @@
 :root[data-theme="light"] .hs-builder:hover { background: var(--ink-2, #eae3d7); }
 :root[data-theme="light"] .block.tone { background: #ece4d6; }
 :root[data-theme="light"] .enq-err { color: #a33b3b; }
+
+/* Lazy card photos (27 Dec 2026) */
+.hs-ph { overflow: hidden; }
+.hs-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.svc-kinds b a { color: inherit; text-underline-offset: 4px; }

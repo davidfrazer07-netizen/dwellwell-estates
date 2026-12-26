@@ -1,0 +1,41 @@
+/* Buy, rent, resale, area and property pages (27 Dec 2026). Built by pipeline-cxo/seo/dwellwell/build.py. Phone first. */
+.s-page { padding: 120px 0 72px; }
+.s-page .wrap { max-width: 1040px; }
+.s-bc { font-size: 14px; color: var(--muted); margin-bottom: 24px; line-height: 1.7; }
+.s-bc a { color: var(--blue-2); text-decoration: none; }
+.s-page h1 { font-size: clamp(42px, 8vw, 80px); line-height: 1.04; margin: 0 0 20px; font-weight: 300; }
+.s-page .lede { max-width: 62ch; }
+.s-cta { display: flex; flex-direction: column; gap: 10px; margin: 32px 0 0; }
+.s-cta .btn { text-align: center; justify-content: center; }
+.s-sec { margin-top: 72px; }
+.s-sec h2 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 0 0 20px; }
+.s-sec > p, .s-faq p { max-width: 68ch; line-height: 1.75; color: var(--ivory-2); margin: 0 0 14px; }
+.s-page p a, .s-list a { color: var(--blue-2); text-underline-offset: 3px; }
+.s-list { list-style: none; padding: 0; margin: 0 0 20px; display: grid; gap: 8px; }
+.s-list li { background: var(--ink-2, #282526); border-radius: 4px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+.s-list h3 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; }
+.s-list p { margin: 0; font-size: 15px; color: var(--ivory-2); line-height: 1.5; }
+.s-list .s-price { font-weight: 700; color: var(--ivory); font-size: 16px; }
+.s-areas { display: grid; gap: 8px; margin-top: 20px; }
+.s-areas a { background: var(--ink-2, #282526); border-radius: 4px; padding: 18px; color: var(--ivory); text-decoration: none; display: flex; flex-direction: column; gap: 4px; transition: background .2s; }
+.s-areas a:hover { background: var(--ink-3, #322f30); }
+.s-areas b { font-size: 18px; }
+.s-areas span { color: var(--ivory-2); font-size: 15px; }
+.s-facts { margin: 0 0 20px; display: grid; gap: 0; }
+.s-facts div { display: flex; justify-content: space-between; gap: 24px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+.s-facts dt { color: var(--muted); }
+.s-facts dd { margin: 0; text-align: right; font-weight: 600; }
+.s-plain, .s-steps { margin: 0; padding-left: 20px; line-height: 1.75; color: var(--ivory-2); }
+.s-steps li { margin-bottom: 10px; }
+.s-faq { display: grid; gap: 32px; }
+.s-faq h3 { font-size: 26px; line-height: 1.2; margin: 0 0 8px; }
+.s-note { margin-top: 64px; font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 72ch; }
+.s-links { line-height: 2; }
+@media (min-width: 761px) {
+  .s-page { padding: 160px 0 112px; }
+  .s-cta { flex-direction: row; }
+  .s-sec { margin-top: 104px; }
+  .s-list li { flex-direction: row; align-items: center; justify-content: space-between; gap: 32px; padding: 20px 24px; }
+  .s-list .s-price { text-align: right; flex: 0 0 auto; max-width: 45%; }
+  .s-areas { grid-template-columns: 1fr 1fr; }
+}

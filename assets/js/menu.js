@@ -41,3 +41,19 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") { set(false); btn.focus(); } });
   window.addEventListener("hashchange", function () { set(false); });
 })();
+
+/* Speed (27 Dec 2026): remember files between visits, and fetch the next page when a finger or mouse goes near its link. */
+(function () {
+  var me = document.querySelector('script[src*="assets/js/menu.js"]'); if (!me) return;
+  var root = new URL("../../", me.src);
+  if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", function () { navigator.serviceWorker.register(new URL("sw.js", root).href).catch(function () {}); });
+  var seen = {};
+  function warm(e) {
+    var a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+    var u = a.href.split("#")[0];
+    if (seen[u] || u === location.href.split("#")[0] || u.indexOf(root.href) !== 0) return;
+    seen[u] = 1; var l = document.createElement("link"); l.rel = "prefetch"; l.href = u; document.head.appendChild(l);
+  }
+  document.addEventListener("mouseover", warm, { passive: true });
+  document.addEventListener("touchstart", warm, { passive: true });
+})();

@@ -3,16 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Dwell Well Estates | New homes in Bengaluru, on one map</title>
-<meta name="description" content="Every new home project in Bengaluru on one map: compare price, area and builder, then book a site visit on WhatsApp with Dwell Well Estates.">
-<meta name="robots" content="noindex">
+<title>Property map: homes for sale and rent in Bangalore | Dwell Well</title>
+<link rel="canonical" href="https://davidfrazer07-netizen.github.io/dwellwell-estates/properties/">
+<meta property="og:url" content="https://davidfrazer07-netizen.github.io/dwellwell-estates/properties/">
+<meta name="description" content="Search Dwell Well homes on a map: apartments, villas, plots and townships in Bangalore, with prices, sizes and free site visits.">
 <meta name="theme-color" content="#1e1c1d">
 <link rel="icon" href="https://davidfrazer07-netizen.github.io/dwellwell-estates/assets/brand/favicon-64.png" type="image/png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<link rel="stylesheet" href="style.css?v=202612260500">
+<link rel="stylesheet" href="style.css?v=202612270014">
 <style>
 /* Site structure (26 Dec 2026): Home + About us lead back to the main site */
 .nav ul .sep { width: 1px; background: var(--line); align-self: stretch; }
@@ -20,8 +21,8 @@
 .nav .m-only { display: none; font-size: 13px; font-weight: 700; text-decoration: none; color: var(--ivory-2); }
 @media (max-width: 860px) { .nav .m-only { display: inline; } }
 </style>
-<link rel="stylesheet" href="../assets/css/menu.css?v=202612261445">
-<link rel="stylesheet" href="../assets/css/plain.css?v=202612261445">
+<link rel="stylesheet" href="../assets/css/menu.css?v=202612270014">
+<link rel="stylesheet" href="../assets/css/plain.css?v=202612270014">
 </head>
 <body>
 <header class="nav">
@@ -48,6 +49,7 @@
 
 <footer>
   <div class="wrap">
+    <nav class="s-links" aria-label="Buy, rent and resale in North Bangalore"><a href="../buy/">Buy in North Bangalore</a> · <a href="../rent/">Rent</a> · <a href="../resale/">Resale</a> · <a href="../areas/hennur/">Hennur</a> · <a href="../areas/thanisandra/">Thanisandra</a> · <a href="../areas/yelahanka/">Yelahanka</a> · <a href="../areas/devanahalli/">Devanahalli</a></nav>
     <div>
       <strong style="color:var(--ivory)">Dwell Well Estate Pvt Ltd</strong><br>
       Buy · Sell · Rent · Bengaluru<br>
@@ -62,10 +64,10 @@
 <a class="btn wa fab" id="fab" target="_blank" rel="noopener">WhatsApp us</a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
-<script src="data.js"></script>
-<script src="app.js?v=202612260520"></script>
-<script src="../assets/js/menu.js?v=202612261445"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin="" defer></script>
+<script src="data.js?v=202612270014" defer></script>
+<script src="app.js?v=202612270014" defer></script>
+<script src="../assets/js/menu.js?v=202612270014" defer></script>
 </body>
 </html>

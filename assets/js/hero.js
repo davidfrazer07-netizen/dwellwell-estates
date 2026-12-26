@@ -8,7 +8,7 @@
   var SHOTS = window.DW_SHOTS || [];
   var N = SHOTS.length;
   var W = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
-  var PX = W <= 1400 ? 1600 : W <= 2200 ? 2400 : 3840;
+  var PX = W <= 900 ? 1200 : W <= 1400 ? 1600 : 2400;   // 27 Dec 2026: 3840 px files were the slowest thing on the page
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
   var lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -41,21 +41,21 @@
   var images = new Array(N);
   var loaded = 0;
 
-  function src(i) { return SHOTS[i].src + "?fm=jpg&q=80&fit=max&w=" + PX; }
+  function src(i) { return SHOTS[i].src + "?auto=format&q=72&fit=max&w=" + PX; }
 
   var queue = reduce ? [0] : SHOTS.map(function (_, i) { return i; });
-  function pump() {
-    queue.forEach(function (i) {
-      var img = new Image();
-      img.decoding = "async";
-      img.onload = function () { images[i] = img; loaded++; progressLoad(); };
-      img.src = src(i);
-    });
+  // The opening photo loads first and shows at once. The others follow one by one, in scroll order.
+  function load(i, next) {
+    var img = new Image();
+    img.decoding = "async";
+    if (i === 0) img.fetchPriority = "high";
+    img.onload = function () { images[i] = img; loaded++; if (i === 0) loaderEl.style.opacity = 0; if (next) next(); };
+    img.onerror = function () { if (next) next(); };
+    img.src = src(i);
   }
-  function progressLoad() {
-    var pct = Math.round((loaded / (reduce ? 1 : N)) * 100);
-    loaderEl.textContent = "Loading " + pct + "%";
-    if (pct >= 100) loaderEl.style.opacity = 0;
+  function pump() {
+    var k = 0;
+    (function step() { if (k < queue.length) load(queue[k++], step); })();
   }
 
   function sizeCanvas() {
@@ -149,6 +149,7 @@
   /* ---------- Main loop: ease toward the scroll target for a camera-like glide ---------- */
   var cur = 0;
   function frame(now) {
+    if (hero.getBoundingClientRect().bottom < 0) { requestAnimationFrame(frame); return; }   // off screen: draw nothing
     var th = heroProgress();
     cur += (th - cur) * 0.12;
     if (Math.abs(th - cur) < 0.0004) cur = th;

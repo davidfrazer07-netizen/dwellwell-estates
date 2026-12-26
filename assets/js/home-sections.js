@@ -50,7 +50,7 @@
     if (isRent(p)) tags.push('<span class="hs-tag">For rent</span>');
     if (p.own) tags.push('<span class="hs-tag">DwellWell pick</span>');
     return '<article class="hs-card">' +
-      '<a class="hs-ph" href="' + url(p) + '" style="background-image:url(\'' + commons(p.photo, 500) + '\')" aria-label="' + esc(p.name) + '"></a>' +
+      '<a class="hs-ph" href="' + url(p) + '" aria-label="' + esc(p.name) + '"><img src="' + commons(p.photo, 500) + '" alt="" loading="lazy" decoding="async"></a>' +
       '<div class="hs-body">' +
         '<p class="hs-loc">' + esc(p.type === "Townships" ? "Township" : p.type) + ' · ' + esc(p.locality) + '</p>' +
         '<h3><a href="' + url(p) + '">' + esc(p.name) + '</a></h3>' +
