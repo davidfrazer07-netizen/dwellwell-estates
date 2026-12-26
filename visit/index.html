@@ -53,6 +53,25 @@
 <style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}</style>
 <link rel="stylesheet" href="../assets/css/menu.css?v=202612270014">
 <link rel="stylesheet" href="../assets/css/plain.css?v=202612270036">
+<style>
+  /* Light view: the photo on this page is always dark, so the words on it stay light (27 Dec 2026).
+     The form card keeps the light theme colours. */
+  :root[data-theme="light"] .lp .wrap > div:first-child {
+    --ivory: #f4f4f5; --ivory-2: #cfcdce; --muted: #a8a6a7; --blue-2: #d4bc8f;
+    color: var(--ivory);
+  }
+  :root[data-theme="light"] .lp .wrap > div:first-child h1 { color: #f4f4f5; }
+  :root[data-theme="light"] .lp .wrap > div:first-child .eyebrow { color: #d4bc8f; }
+  :root[data-theme="light"] .lp .wrap > div:first-child .lede { color: #e4e1dc; }
+  :root[data-theme="light"] .lp .wrap > div:first-child ul { color: #cfcdce; }
+  /* The header floats over the photo until you scroll: light logo and links there too */
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) { background: transparent !important; }
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) .logo img { filter: none; }
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) ul a { color: #cfcdce; }
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) ul a:hover,
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) ul a.on { color: #f4f4f5; }
+  :root[data-theme="light"]:has(.lp) header.nav:not(.solid) .btn.ghost { color: #f4f4f5; border-color: rgba(243, 239, 231, .4); }
+</style>
 </head>
 <body data-wa="919148502930">
 
