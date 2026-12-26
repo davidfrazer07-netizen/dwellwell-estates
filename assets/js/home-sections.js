@@ -153,14 +153,14 @@
     '<div class="enq-back" data-close></div>' +
     '<form class="enq-box" role="dialog" aria-modal="true" aria-labelledby="enq-t" novalidate>' +
       '<button type="button" class="enq-x" data-close aria-label="Close">Close</button>' +
-      '<h2 id="enq-t">Tell us what you’re looking for</h2>' +
+      '<h2 id="enq-t">What are you looking for?</h2>' +
       '<p class="enq-sub">We reply on WhatsApp, usually within the hour.</p>' +
       '<div class="enq-seg" role="radiogroup" aria-label="I want to">' +
         ["Buy", "Rent", "Invest"].map(function (x, i) { return '<label><input type="radio" name="want" value="' + x + '"' + (i ? "" : " checked") + '><span>' + x + '</span></label>'; }).join("") + '</div>' +
       '<label class="enq-f">Your name<input name="name" autocomplete="name" required></label>' +
       '<label class="enq-f">Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required></label>' +
-      '<label class="enq-f">Area<select name="area"><option>Any area</option>' + NORTH.map(function (a) { return "<option>" + a + "</option>"; }).join("") + '<option>Other</option></select></label>' +
-      '<label class="enq-f">Budget<select name="budget"><option>Not sure yet</option><option>Under ₹1 Cr</option><option>₹1–2 Cr</option><option>₹2–3 Cr</option><option>₹3 Cr +</option><option>Rent under ₹50,000/mo</option><option>Rent ₹50,000/mo +</option></select></label>' +
+      '<div class="enq-two"><label class="enq-f">Area<select name="area"><option>Any area</option>' + NORTH.map(function (a) { return "<option>" + a + "</option>"; }).join("") + '<option>Other</option></select></label>' +
+      '<label class="enq-f">Budget<select name="budget"><option>Not sure yet</option><option>Under ₹1 Cr</option><option>₹1–2 Cr</option><option>₹2–3 Cr</option><option>₹3 Cr +</option><option>Rent under ₹50,000/mo</option><option>Rent ₹50,000/mo +</option></select></label></div>' +
       '<p class="enq-err" aria-live="polite"></p>' +
       '<button class="btn enq-go" type="submit">Send on WhatsApp</button>' +
     '</form>';
@@ -192,5 +192,15 @@
   fab.type = "button"; fab.className = "enq-fab"; fab.textContent = "Enquire"; fab.setAttribute("data-enquire", "");
   document.body.appendChild(fab);
   var seen = false; try { seen = sessionStorage.getItem("dw-enq") === "1"; } catch (e) {}
-  if (!seen && !onVisit) setTimeout(function () { if (dlg.hidden && !document.querySelector(".mmenu.open")) openEnq(); }, 7000);
+  // Pops once per visit: when the visitor has scrolled past the opening film, or after 25 s (27 Dec 2026: it used to cover the hero).
+  if (!seen && !onVisit) {
+    var popped = false, film = document.getElementById("hero");
+    var pop = function () { if (popped || document.querySelector(".mmenu.open")) return; popped = true; window.removeEventListener("scroll", past); if (dlg.hidden) openEnq(); };
+    var past = function () { if (!film || film.getBoundingClientRect().bottom < window.innerHeight * 0.4) pop(); };
+    if (film) window.addEventListener("scroll", past, { passive: true });
+    setTimeout(pop, film ? 25000 : 7000);
+  }
+  // Floating buttons stay out of the first screen
+  var top = function () { document.documentElement.classList.toggle("at-hero", (function (h) { return !!h && (window.innerWidth <= 640 ? h.getBoundingClientRect().bottom > window.innerHeight * 0.6 : window.scrollY < window.innerHeight * 0.5); })(document.getElementById("hero"))); };
+  window.addEventListener("scroll", top, { passive: true }); top();
 })();

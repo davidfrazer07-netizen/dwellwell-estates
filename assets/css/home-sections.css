@@ -125,3 +125,12 @@
 .hs-ph { overflow: hidden; }
 .hs-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .svc-kinds b a { color: inherit; text-underline-offset: 4px; }
+
+/* Enquiry pop-up fits one phone screen (27 Dec 2026) */
+@media (max-width: 760px) {
+  .enq-box { padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); }
+  .enq-box h2 { font-size: 27px; margin-right: 72px; }
+  .enq-sub { margin-bottom: 14px; }
+  .enq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .enq-two .enq-f { min-width: 0; }
+}

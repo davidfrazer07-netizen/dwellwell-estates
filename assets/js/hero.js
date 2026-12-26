@@ -5,7 +5,8 @@
    is removed here too. */
 (function () {
   "use strict";
-  var SHOTS = window.DW_SHOTS || [];
+  var PHONE = window.innerWidth <= 640 && window.innerHeight > window.innerWidth;
+  var SHOTS = (PHONE && window.DW_SHOTS_PHONE) || window.DW_SHOTS || [];
   var N = SHOTS.length;
   var W = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
   var PX = W <= 900 ? 1200 : W <= 1400 ? 1600 : 2400;   // 27 Dec 2026: 3840 px files were the slowest thing on the page
@@ -64,11 +65,46 @@
     canvas.height = Math.round(screen.clientHeight * dpr);
   }
 
+  // Phone framing: picture on top, solid dark below for the words (see DW_SHOTS_PHONE)
+  var SKY = "64,94,115", SKY_TOP = "28,42,54";
+  var DARK = "24,22,23";
+  var off = document.createElement("canvas"), octx = off.getContext("2d");
+  function phoneShot(img, s, t, a, cw, ch) {
+    if (a < 1) {   // dissolve: finish the whole picture first, then fade it in as one, so no edge shows
+      if (off.width !== cw || off.height !== ch) { off.width = cw; off.height = ch; }
+      var main = ctx; ctx = octx; phoneShot(img, s, t, 1, cw, ch); ctx = main;
+      ctx.globalAlpha = a; ctx.drawImage(off, 0, 0); ctx.globalAlpha = 1;
+      return true;
+    }
+    var box = ch * 0.7, w, h, x, y, g;
+    ctx.fillStyle = "rgb(" + DARK + ")"; ctx.fillRect(0, 0, cw, ch);
+    if (s.sky) {
+      w = cw / lerp(s.see[0], s.see[1], t); h = img.height * w / img.width;
+      x = clamp(cw / 2 - s.fx * w, cw - w, 0); y = s.cy * ch - s.fy * h;
+      ctx.drawImage(img, x, y, w, h);
+      g = ctx.createLinearGradient(0, 0, 0, y + h * 0.3);          // the sky carries on above the photo, with no edge
+      var e = clamp(y / (y + h * 0.3), 0, 0.9);
+      g.addColorStop(0, "rgba(" + SKY_TOP + ",1)"); g.addColorStop(e, "rgba(" + SKY + ",1)"); g.addColorStop(1, "rgba(" + SKY + ",0)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, cw, y + h * 0.3);
+      box = y + h;
+    } else {
+      var k = Math.max(cw / img.width, box / img.height) * lerp(s.z0, s.z1, t);
+      w = img.width * k; h = img.height * k;
+      x = clamp(cw / 2 - lerp(s.fx0 == null ? s.fx : s.fx0, s.fx, t) * w, cw - w, 0); y = clamp(box / 2 - s.fy * h, box - h, 0);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, box); ctx.clip(); ctx.drawImage(img, x, y, w, h); ctx.restore();
+    }
+    g = ctx.createLinearGradient(0, box - ch * 0.26, 0, box);
+    g.addColorStop(0, "rgba(" + DARK + ",0)"); g.addColorStop(0.55, "rgba(" + DARK + ",.72)"); g.addColorStop(1, "rgba(" + DARK + ",1)");
+    ctx.fillStyle = g; ctx.fillRect(0, box - ch * 0.26, cw, ch * 0.26 + 2);
+    return true;
+  }
+
   // Draw shot i at local time t (0..1) with opacity a: cover-fit, zoomed toward its aim point
   function shot(i, t, a) {
     var img = images[i], s = SHOTS[i];
     if (!img || a <= 0) return false;
     var cw = canvas.width, ch = canvas.height;
+    if (PHONE) return phoneShot(img, s, t, a, cw, ch);
     var z = lerp(s.z0, s.z1, t);
     var k = Math.max(cw / img.width, ch / img.height) * z;
     var w = img.width * k, h = img.height * k;
