@@ -127,7 +127,7 @@ body.mapmode .nav .wrap { width: calc(100% - 32px); }
 @media (max-width: 900px) { .teaser { grid-template-columns: 1fr; } }
 .teaser-map { display: block; border-radius: 4px; overflow: hidden; border: 1px solid var(--line); position: relative; }
 .teaser-map #teaserMap { height: 380px; pointer-events: none; background: #262626; }
-.teaser-map::after { content: "Open the map →"; position: absolute; right: 16px; bottom: 16px; z-index: 500; background: var(--ivory); color: var(--ink); font: 700 13px var(--sans); padding: 8px 14px; border-radius: 999px; }
+.teaser-map::after { content: "Open the map"; position: absolute; right: 16px; bottom: 16px; z-index: 500; background: var(--ivory); color: var(--ink); font: 700 13px var(--sans); padding: 8px 14px; border-radius: 999px; }
 
 /* Areas, questions, steps */
 .areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
@@ -204,7 +204,7 @@ body.mapmode footer, body.mapmode .fab { display: none; }
 .pin.on, .pin:hover { background: var(--ivory); color: var(--ink); transform: scale(1.12); }
 .pin.sm { padding: 0; width: 14px; height: 10px; }
 .pin.sm::after { display: none; }
-.split.light .pin:not(.own):not(.on) { background: #fff; color: var(--ink); border-color: var(--blue); }
+.split.light .pin:not(.own):not(.on):not(:hover) { background: #fff; color: #1e1c1d; border-color: #4a7690; }
 
 /* Cluster bubbles */
 .clus { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 50%; background: rgba(74,118,144,.92); border: 2px solid var(--blue-2); display: grid; place-content: center; text-align: center; color: #fff; cursor: pointer; transition: transform .15s; }
@@ -335,4 +335,27 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .pc-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 .pc-head .eyebrow { justify-content: center; }
 @media (min-width: 1200px) { .pc-rail .pcard { flex: 1 1 0; min-width: 0; } .pc-nav { display: none; } }
-.prem-tag { display: inline-block; margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 3px; background: #b8955a; color: #1e1c1d; }
+.prem-tag { display: inline-block; align-self: flex-start; width: fit-content; margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 3px; background: #b8955a; color: #1e1c1d; }
+
+/* Maps in light view (27 Dec 2026): a warm light map with dark slate pins, DwellWell picks in bronze */
+:root[data-theme="light"] #map, :root[data-theme="light"] .hero-map, :root[data-theme="light"] .teaser-map #teaserMap, :root[data-theme="light"] .dmap { background: #e9e2d6; }
+:root[data-theme="light"] .themap .leaflet-tile-pane { filter: brightness(.8) contrast(1.5) sepia(.2) saturate(.8); }
+:root[data-theme="light"] .hero-map::after { background: linear-gradient(180deg, rgba(251, 248, 242, 0) 62%, #fbf8f2 100%); }
+:root[data-theme="light"] .hero-map, :root[data-theme="light"] .teaser-map, :root[data-theme="light"] .cta-card.map-card { border-color: rgba(34, 30, 27, .14); }
+:root[data-theme="light"] .pin:not(.own):not(.on):not(:hover) { background: #2e4756; color: #fbf8f2; border-color: #fbf8f2; }
+:root[data-theme="light"] .pin:not(.own):not(.on):not(:hover)::after { border-top-color: #2e4756; }
+:root[data-theme="light"] .pin.own:not(.on):not(:hover) { background: #8a5f1e; color: #fff; border-color: #fbf8f2; }
+:root[data-theme="light"] .pin.own:not(.on):not(:hover)::after { border-top-color: #8a5f1e; }
+:root[data-theme="light"] .pin.on, :root[data-theme="light"] .pin:hover { background: #221e1b; color: #fbf8f2; border-color: #fbf8f2; }
+:root[data-theme="light"] .pin.on::after, :root[data-theme="light"] .pin:hover::after { border-top-color: #221e1b; }
+:root[data-theme="light"] .clus { background: #2e4756; border-color: #fbf8f2; color: #fbf8f2; }
+:root[data-theme="light"] .clus span { opacity: 1; }
+:root[data-theme="light"] .leaflet-popup-content-wrapper, :root[data-theme="light"] .leaflet-popup-tip { background: #fbf8f2; }
+:root[data-theme="light"] .leaflet-bar a { background: #fbf8f2; color: #221e1b; }
+:root[data-theme="light"] .mstyles, :root[data-theme="light"] .legend { background: #fbf8f2; border-color: rgba(34, 30, 27, .16); color: #221e1b; }
+:root[data-theme="light"] .mstyles button { color: #4a433d; }
+:root[data-theme="light"] .mstyles button[aria-pressed="true"] { background: #2e4756; color: #fbf8f2; }
+:root[data-theme="light"] .mapbar input, :root[data-theme="light"] .mapbar select, :root[data-theme="light"] .search input, :root[data-theme="light"] .search select, :root[data-theme="light"] .head-r select { background: #fbf8f2; border-color: rgba(34, 30, 27, .22); color: #221e1b; }
+:root[data-theme="light"] .mapbar input::placeholder, :root[data-theme="light"] .search input::placeholder { color: #6c6157; opacity: 1; }
+:root[data-theme="light"] .leaflet-control-attribution { background: rgba(251, 248, 242, .85) !important; color: #6c6157 !important; }
+@media (max-width: 860px) { .legend { right: 12px; } }

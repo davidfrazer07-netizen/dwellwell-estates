@@ -5,8 +5,10 @@
    is removed here too. */
 (function () {
   "use strict";
-  var PHONE = window.innerWidth <= 640 && window.innerHeight > window.innerWidth;
-  var SHOTS = (PHONE && window.DW_SHOTS_PHONE) || window.DW_SHOTS || [];
+  function isPhone() { return window.innerWidth <= 640 && window.innerHeight > window.innerWidth; }
+  function pickShots() { return (PHONE && window.DW_SHOTS_PHONE) || window.DW_SHOTS || []; }
+  var PHONE = isPhone();
+  var SHOTS = pickShots();
   var N = SHOTS.length;
   var W = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
   var PX = W <= 900 ? 1200 : W <= 1400 ? 1600 : 2400;   // 27 Dec 2026: 3840 px files were the slowest thing on the page
@@ -46,12 +48,13 @@
 
   var queue = reduce ? [0] : SHOTS.map(function (_, i) { return i; });
   // The opening photo loads first and shows at once. The others follow one by one, in scroll order.
+  var batch = 0;
   function load(i, next) {
-    var img = new Image();
+    var img = new Image(), mine = batch;
     img.decoding = "async";
     if (i === 0) img.fetchPriority = "high";
-    img.onload = function () { images[i] = img; loaded++; if (i === 0) loaderEl.style.opacity = 0; if (next) next(); };
-    img.onerror = function () { if (next) next(); };
+    img.onload = function () { if (mine !== batch) return; images[i] = img; loaded++; if (i === 0) loaderEl.style.opacity = 0; if (next) next(); };
+    img.onerror = function () { if (mine === batch && next) next(); };
     img.src = src(i);
   }
   function pump() {
@@ -59,10 +62,18 @@
     (function step() { if (k < queue.length) load(queue[k++], step); })();
   }
 
+  // The drawing size must always equal the size on screen, or the photo is stretched. iPhones report a wrong size while the
+  // page is still opening and send no "resize" afterwards (Dave, 27 Dec 2026), so this is checked on every frame.
   function sizeCanvas() {
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(screen.clientWidth * dpr);
-    canvas.height = Math.round(screen.clientHeight * dpr);
+    var w = Math.round(screen.clientWidth * dpr), h = Math.round(screen.clientHeight * dpr);
+    if (!w || !h) return false;
+    if (isPhone() !== PHONE) {   // turned sideways, or the first reading was wrong: use the right set of photos
+      PHONE = !PHONE; SHOTS = pickShots(); N = SHOTS.length; images = new Array(N); loaded = 0; batch++;
+      queue = reduce ? [0] : SHOTS.map(function (_, i) { return i; }); pump();
+    }
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    return true;
   }
 
   // Phone framing: picture on top, solid dark below for the words (see DW_SHOTS_PHONE)
@@ -179,6 +190,7 @@
     var stillFrame = function () { sizeCanvas(); film(0, 0); };
     images[0] ? stillFrame() : setTimeout(function wait() { images[0] ? stillFrame() : setTimeout(wait, 200); }, 200);
     window.addEventListener("resize", stillFrame);
+    if ("ResizeObserver" in window) new ResizeObserver(stillFrame).observe(screen);
     return;
   }
 
@@ -186,6 +198,7 @@
   var cur = 0;
   function frame(now) {
     if (hero.getBoundingClientRect().bottom < 0) { requestAnimationFrame(frame); return; }   // off screen: draw nothing
+    if (!sizeCanvas()) { requestAnimationFrame(frame); return; }
     var th = heroProgress();
     cur += (th - cur) * 0.12;
     if (Math.abs(th - cur) < 0.0004) cur = th;

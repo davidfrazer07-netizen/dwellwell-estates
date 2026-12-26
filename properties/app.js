@@ -118,11 +118,24 @@
   /* ---------- Map helpers (Leaflet + OpenStreetMap/CARTO tiles) ---------- */
   const esri = s => `https://server.arcgisonline.com/ArcGIS/rest/services/${s}/MapServer/tile/{z}/{y}/{x}`;
   const tiles = {
-    Dark: [esri("Canvas/World_Dark_Gray_Base"), "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors", 16],
+    Map: [null, "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors", 16],   // follows the day/night switch
     Streets: [esri("World_Street_Map"), "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors", 18],
     Satellite: [esri("World_Imagery"), "Imagery © Esri, Maxar, Earthstar Geographics", 18]
   };
-  const tileLayer = s => L.tileLayer(tiles[s][0], { attribution: tiles[s][1], maxNativeZoom: tiles[s][2], maxZoom: 18 });
+  const isLight = () => document.documentElement.getAttribute("data-theme") === "light";
+  const themeUrl = part => esri(`Canvas/World_${isLight() ? "Light" : "Dark"}_Gray_${part}`);
+  const dot = p => ({ radius: p.own ? 6 : 4, weight: 1.5, color: isLight() ? "#fbf8f2" : "#f4f4f5", fillColor: isLight() ? (p.own ? "#a9772b" : "#2e4756") : (p.own ? "#92b6ca" : "#4a7690"), fillOpacity: .95 });
+  let themed = [];   // map layers that change with the day/night switch: { layer, part } or { dot, p }
+  function tileLayer(s, labels) {
+    const one = (url, z) => L.tileLayer(url, { attribution: tiles[s][1], maxNativeZoom: z, maxZoom: 18, zIndex: 1 });
+    if (s !== "Map") return one(tiles[s][0], tiles[s][2]);
+    const parts = (labels ? ["Base", "Reference"] : ["Base"]).map((part, i) => { const l = one(themeUrl(part), tiles.Map[2]); l.setZIndex(i + 1); themed.push({ layer: l, part }); return l; });
+    return parts.length > 1 ? L.layerGroup(parts) : parts[0];
+  }
+  new MutationObserver(() => {
+    themed = themed.filter(t => (t.layer || t.dot)._map);
+    themed.forEach(t => t.layer ? t.layer.setUrl(themeUrl(t.part)) : t.dot.setStyle(dot(t.p)));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   const centre = { Bengaluru: [12.97, 77.62], Hyderabad: [17.42, 78.4] };
   function pinIcon(p, active) {
     const label = p.priceFrom ? money(p.priceFrom) + "+" : p.type === "Townships" ? "EOI" : "On req.";
@@ -136,7 +149,7 @@
   function makeMap(el, opts = {}) {
     if (map) { map.remove(); map = null; }
     map = L.map(el, { zoomControl: !opts.static, scrollWheelZoom: !opts.static, dragging: !opts.static, attributionControl: true, preferCanvas: false });
-    base = tileLayer(opts.style || "Dark").addTo(map);
+    base = tileLayer(opts.style || "Map", true).addTo(map); el = map.getContainer(); el.classList.add("themap");
     layer = (L.markerClusterGroup ? L.markerClusterGroup({
       showCoverageOnHover: false, spiderfyOnMaxZoom: true, maxClusterRadius: 48, disableClusteringAtZoom: 15,
       iconCreateFunction: c => L.divIcon({ className: "pinbox", html: `<div class="clus"><b>${c.getChildCount()}</b><span>projects</span></div>`, iconSize: [0, 0] })
@@ -299,8 +312,8 @@
     if (window.L) {
       const mini = (id, zoom) => {
         const m = L.map(id, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, attributionControl: false });
-        tileLayer("Dark").addTo(m);
-        cp.forEach(p => L.circleMarker([p.lat, p.lng], { radius: p.own ? 6 : 4, weight: 1, color: "#f4f4f5", fillColor: p.own ? "#92b6ca" : "#4a7690", fillOpacity: .95 }).addTo(m));
+        tileLayer("Map").addTo(m); m.getContainer().classList.add("themap");
+        cp.forEach(p => themed.push({ p, dot: L.circleMarker([p.lat, p.lng], dot(p)).addTo(m) }));
         m.setView(centre[state.city], zoom);
       };
       mini("heroMap", 9); mini("teaserMap", 10);
@@ -403,8 +416,8 @@
     app.querySelectorAll("[data-style]").forEach(b => b.addEventListener("click", () => {
       app.querySelectorAll("[data-style]").forEach(x => x.setAttribute("aria-pressed", x === b));
       map.removeLayer(base);
-      base = tileLayer(b.dataset.style).addTo(map);
-      document.getElementById("split").classList.toggle("light", b.dataset.style !== "Dark");
+      base = tileLayer(b.dataset.style, true).addTo(map); map.getContainer().classList.toggle("themap", b.dataset.style === "Map");
+      document.getElementById("split").classList.toggle("light", b.dataset.style !== "Map");
     }));
     // List hover lights the pin; pin open scrolls the list
     const items = document.getElementById("mitems");
