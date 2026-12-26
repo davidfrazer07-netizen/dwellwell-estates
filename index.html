@@ -34,6 +34,17 @@
 .browse-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 @media (max-width: 960px) { .browse { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .browse { grid-template-columns: 1fr; } .browse a { padding: 26px 22px; } .nav .right { gap: 10px; } }
+
+/* Services (26 Dec 2026, from Dave's services slide): a list in two groups, no cards */
+.svc { display: grid; grid-template-columns: 1fr; gap: 64px; margin-top: 64px; max-width: 1040px; }
+.svc h3 { font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; color: var(--blue-2); margin: 0 0 8px; letter-spacing: 0; text-transform: none; }
+.svc dl { margin: 0; }
+.svc dl div { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 24px 0; }
+.svc dt { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.15; color: var(--ivory); }
+.svc dd { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 560px; }
+.svc-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 48px; }
+@media (min-width: 861px) { .svc dl div { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
+@media (max-width: 520px) { .svc dt { font-size: 26px; } .svc { gap: 48px; margin-top: 48px; } }
 </style>
 <link rel="stylesheet" href="assets/css/menu.css?v=202612260500">
 <link rel="stylesheet" href="assets/css/plain.css?v=202612260520">
@@ -183,6 +194,38 @@
     </div>
   </section>
 
+  <!-- Services: the full residential service stack (from Dave's services slide, 26 Dec 2026) -->
+  <section class="block" id="services">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>A complete residential <em class="accent">property service.</em></h2>
+        <p class="lede" style="margin-top:20px">From the first shortlist to the keys, and long after you move in.</p>
+      </div>
+      <div class="svc">
+        <div class="reveal">
+          <h3>Finding and closing</h3>
+          <dl>
+            <div><dt>Property discovery</dt><dd>Requirement mapping, shortlists, and project and property comparisons.</dd></div>
+            <div><dt>Site visits and negotiation</dt><dd>Professional site visits, buyer and seller coordination, and offer negotiation.</dd></div>
+            <div><dt>Transaction support</dt><dd>Payment schedule coordination, documentation, legal and registration support.</dd></div>
+            <div><dt>Rental services</dt><dd>Tenant and owner matching, rental terms, property preparation and handover.</dd></div>
+          </dl>
+        </div>
+        <div class="reveal">
+          <h3>Moving in and after</h3>
+          <dl>
+            <div><dt>Move-in readiness</dt><dd>Interiors, painting, deep cleaning, and electrical and plumbing coordination.</dd></div>
+            <div><dt>Post-transaction care</dt><dd>Property management, rental assistance and future resale support.</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="svc-cta reveal">
+        <a class="btn" href="visit/">Book a free site visit</a>
+        <a class="btn ghost" data-wa-link href="#">Ask about a service</a>
+      </div>
+    </div>
+  </section>
+
   <section class="block" id="about">
     <div class="wrap split">
       <div class="reveal">
@@ -230,7 +273,7 @@
 <footer>
   <div class="wrap">
     <img class="lockup" src="assets/brand/logo-lockup.png" alt="DwellWell, Welcome Home" width="105" height="72">
-    <span><a href="properties/">Properties</a> · <a href="properties/#/map">Map search</a> · <a href="about/">About us</a> · <a href="visit/">Book a site visit</a></span>
+    <span><a href="properties/">Properties</a> · <a href="properties/#/map">Map search</a> · <a href="#services">Services</a> · <a href="about/">About us</a> · <a href="visit/">Book a site visit</a></span>
     <span>© Dwell Well Estate Pvt Ltd · Your trusted real estate partner</span>
     <span class="legal-links"><a href="privacy/">Privacy policy</a> · <a href="terms/">Terms of use</a></span>
     <span>*Prices, availability and phase details are indicative and subject to change. Please verify RERA registration and approvals before booking.</span>
