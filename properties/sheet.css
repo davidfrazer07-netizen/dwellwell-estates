@@ -1,0 +1,51 @@
+/* Map search on phones (Dave, 27 Dec 2026): the map fills the screen, the project list floats over it
+   in a bottom sheet. Drag the handle (peek / half / full), tap "Map" to drop it. Loaded after plain.css. */
+.mgrab { position: sticky; top: 0; z-index: 2; background: var(--ink); }
+.mhandle { display: none; }
+.mnote { margin: 0; padding: 14px 16px 18px; }
+.mnone { margin: 0; padding: 18px 16px; color: var(--muted); font-size: 14px; }
+
+@media (max-width: 860px) {
+  /* Header, filter bar and map fill exactly one screen; nothing scrolls but the list */
+  body.mapmode { overflow: hidden; overscroll-behavior: none; height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
+  body.mapmode > header.nav { flex: 0 0 auto; }
+  body.mapmode #app { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  body.mapmode .mapbar { flex: 0 0 auto; }
+  .mapbar-in { scrollbar-width: none; }
+  .mapbar-in::-webkit-scrollbar { display: none; }
+  .split { display: block; position: relative; overflow: hidden; flex: 1 1 auto; min-height: 0; height: auto; }
+  .mwrap { position: absolute; inset: 0; }
+  #map { z-index: 0; }
+  #map .leaflet-control-zoom { display: none; }
+  #map .leaflet-bottom { bottom: var(--peek, 76px); }
+  .legend { display: none; }
+  .mstyles { top: 10px; right: 10px; }
+
+  /* The sheet */
+  .mlist { position: absolute; left: 0; right: 0; bottom: 0; z-index: 850; height: 48%; display: flex; flex-direction: column; overflow: hidden;
+    border-right: 0; border-top: 1px solid var(--line); border-radius: 4px 4px 0 0; background: var(--ink);
+    padding-bottom: env(safe-area-inset-bottom); transition: height .34s cubic-bezier(.2, .8, .2, 1); will-change: height; }
+  .mlist.drag { transition: none; }
+  .mgrab { position: static; flex: 0 0 auto; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; padding-top: 10px; }
+  .mhandle { display: block; width: 40px; height: 4px; margin: 0 auto 4px; padding: 0; border: 0; border-radius: 2px; background: var(--muted); opacity: .6; cursor: grab; }
+  .mhead { position: static; border-bottom: 0; padding: 6px 20px 14px; }
+  .mhead b { font-size: 15px; }
+  .mhead label { font-size: 12px; }
+
+  /* Big photo cards, one per row */
+  #mitems { flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 2px 20px 96px; }
+  .split .mitem { display: block; padding: 0 0 28px; border-bottom: 0; }
+  .split .mitem:hover, .split .mitem.on { background: transparent; }
+  .split .mitem.on .mimg { outline: 2px solid var(--blue-2); outline-offset: 2px; }
+  .mimg { aspect-ratio: 16 / 10; margin-bottom: 12px; }
+  .mitem b { font-size: 24px; }
+  .mitem em { top: 10px; left: 10px; right: auto; }
+  .mlist .empty { margin: 0 0 16px; }
+  .mnote, .mnone { padding-left: 0; padding-right: 0; }
+
+  /* "Map" button: only when the list covers the map */
+  .mtoggle { display: none; left: 50%; transform: translateX(-50%); bottom: calc(22px + env(safe-area-inset-bottom)); }
+  .split[data-sheet="full"] ~ .mtoggle { display: flex; }
+  .mtoggle button { padding: 11px 26px; }
+}
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) { .mlist { transition: none; } }

@@ -62,7 +62,7 @@
   const bhks = [{ id: "all", label: "Any BHK" }, { id: "1", label: "1 BHK" }, { id: "2", label: "2 BHK" }, { id: "3", label: "3 BHK" }, { id: "4", label: "4+ BHK" }];
   const hasBhk = (p, b) => b === "all" || p.config.some(c => { const n = parseFloat(c); return b === "4" ? n >= 4 : Math.floor(n) === +b; });
   const sorts = { rec: "Recommended", lo: "Price: low to high", hi: "Price: high to low", az: "Name A–Z" };
-  const state = { city: "Bengaluru", type: "all", budget: "all", bhk: "all", zone: "all", q: "", sort: "rec", shown: 12, area: null, inView: false };
+  const state = { city: "Bengaluru", type: "all", budget: "all", bhk: "all", zone: "all", q: "", sort: "rec", shown: 12, area: null, inView: false, inViewTouched: false };
 
   function filtered(extra) {
     const b = budgets.find(x => x.id === state.budget);
@@ -146,6 +146,7 @@
       <div class="row"><a class="btn sm" href="#/p/${p.slug}">View</a><a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(`Hi Dwell Well, please send details for ${p.name}, ${p.locality}.`)}">WhatsApp</a></div>
       <em>Pin shows the area, not the exact site.</em></div></div>`;
   let map, layer, base, markers = {};
+  let fitPad = 0;   // phone map search: keep fitted pins above the floating list
   function makeMap(el, opts = {}) {
     if (map) { map.remove(); map = null; }
     map = L.map(el, { zoomControl: !opts.static, scrollWheelZoom: !opts.static, dragging: !opts.static, attributionControl: true, preferCanvas: false });
@@ -163,7 +164,7 @@
       m.on("click", () => track("map_pin", { slug: p.slug }));
       m.addTo(layer); markers[p.slug] = m;
     });
-    if (fit) { if (list.length) map.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lng])).pad(0.12), { maxZoom: 14 }); else map.setView(centre[state.city], 11); }
+    if (fit) { if (list.length) map.fitBounds(L.latLngBounds(list.map(p => [p.lat, p.lng])).pad(0.12), fitPad ? { maxZoom: 14, paddingBottomRight: [0, fitPad] } : { maxZoom: 14 }); else map.setView(centre[state.city], 11); }
   }
 
   /* ---------- Home ---------- */
@@ -354,11 +355,18 @@
 
   /* ---------- Map page ---------- */
   // Map first (Dave, 26 Dec 2026): Map search opens on the map itself, zoomed into Bengaluru, not the list.
+  // Phones (Dave, 27 Dec 2026): the map fills the screen and the list floats over it in a bottom sheet
+  // (drag the handle: peek / half / full; "Map" button collapses it). The list always follows the map.
   const MAP_START_ZOOM = 12;
+  const phoneMQ = window.matchMedia("(max-width: 860px)");
+  let sheetResize = null;
+  window.addEventListener("resize", () => { if (sheetResize) sheetResize(); });
   function mapPage(area) {
     state.area = area || null;
+    if (phoneMQ.matches && !state.inViewTouched) state.inView = true;
     document.title = area ? `${area} projects on the map | Dwell Well Estates` : "Map search | Dwell Well Estates";
     document.body.classList.add("mapmode");
+    window.scrollTo(0, 0);
     app.innerHTML = `
       <div class="mapbar"><div class="mapbar-in">
         ${cityToggle()}
@@ -370,14 +378,73 @@
         ${select("mSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}
         ${area ? `<a class="chip on" href="#/map">${esc(area)} ✕</a>` : ""}
       </div></div>
-      <div class="split" id="split" data-view="map">
-        <aside class="mlist"><div class="mhead"><b id="mcount"></b><label class="small"><input type="checkbox" id="inView" ${state.inView ? "checked" : ""}> Search as I move the map</label></div><div id="mitems"></div></aside>
+      <div class="split" id="split" data-sheet="mid">
+        <aside class="mlist" id="sheet" aria-label="Projects on the map">
+          <div class="mgrab" id="mgrab">
+            <button type="button" class="mhandle" id="mhandle" aria-label="Show more or less of the list" aria-expanded="true"></button>
+            <div class="mhead"><b id="mcount"></b><label class="small"><input type="checkbox" id="inView" ${state.inView ? "checked" : ""}> Search as I move the map</label></div>
+          </div>
+          <div id="mitems"></div>
+        </aside>
         <div class="mwrap"><div id="map"></div>
           <div class="mstyles" role="group" aria-label="Map style">${Object.keys(tiles).map((t, i) => `<button data-style="${t}" aria-pressed="${i === 0}">${t}</button>`).join("")}</div>
           <div class="legend"><span><i class="pin own sm"></i>DwellWell pick</span><span><i class="pin sm"></i>Project</span><span class="small">Pins mark the area, not the exact site</span></div>
         </div>
       </div>
-      <div class="mtoggle"><button id="toList">List</button><button id="toMap">Map</button></div>`;
+      <div class="mtoggle"><button type="button" id="toMap">Map</button></div>`;
+
+    /* Bottom sheet (phones only) */
+    const split = document.getElementById("split"), sheet = document.getElementById("sheet"), grab = document.getElementById("mgrab");
+    const order = ["peek", "mid", "full"];
+    let sheetAt = "mid";
+    const heights = () => {
+      const H = split.clientHeight, pb = parseFloat(getComputedStyle(sheet).paddingBottom) || 0;
+      return { peek: grab.offsetHeight + pb, mid: Math.round(H * 0.48), full: H };
+    };
+    function setSheet(s, animate = true) {
+      sheetAt = s; split.dataset.sheet = s;
+      document.getElementById("mhandle").setAttribute("aria-expanded", String(s !== "peek"));
+      if (!phoneMQ.matches) { sheet.style.height = ""; return; }
+      const h = heights();
+      split.style.setProperty("--peek", h.peek + "px");
+      if (!animate) sheet.classList.add("drag");
+      sheet.style.height = h[s] + "px";
+      if (!animate) { void sheet.offsetHeight; sheet.classList.remove("drag"); }
+    }
+    let drag = null;
+    grab.addEventListener("pointerdown", e => {
+      if (!phoneMQ.matches || e.button > 0 || e.target.closest("label, input")) return;
+      drag = { y: e.clientY, h: sheet.offsetHeight, t: performance.now(), moved: false };
+      sheet.classList.add("drag");
+      try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    grab.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const dy = e.clientY - drag.y;
+      if (Math.abs(dy) > 6) drag.moved = true;
+      if (!drag.moved) return;
+      const h = heights();
+      sheet.style.height = Math.max(h.peek, Math.min(h.full, drag.h - dy)) + "px";
+    });
+    const endDrag = e => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      sheet.classList.remove("drag");
+      if (!d.moved) return setSheet(sheetAt === "peek" ? "mid" : sheetAt === "mid" ? "full" : "mid");
+      const h = heights(), now = sheet.offsetHeight, v = (e.clientY - d.y) / Math.max(1, performance.now() - d.t);
+      let next;
+      if (v < -0.45) next = order.find(s => h[s] > now + 1) || "full";
+      else if (v > 0.45) next = [...order].reverse().find(s => h[s] < now - 1) || "peek";
+      else next = order.reduce((a, s) => Math.abs(h[s] - now) < Math.abs(h[a] - now) ? s : a, "mid");
+      setSheet(next);
+    };
+    grab.addEventListener("pointerup", endDrag);
+    grab.addEventListener("pointercancel", endDrag);
+    // Keyboard (Enter/Space on the handle); taps are handled by the drag code above
+    document.getElementById("mhandle").addEventListener("click", e => { if (e.detail === 0) setSheet(sheetAt === "full" ? "peek" : sheetAt === "peek" ? "mid" : "full"); });
+    document.getElementById("toMap").addEventListener("click", () => setSheet("peek"));
+    setSheet("mid", false);
+    fitPad = phoneMQ.matches ? heights().mid : 0;
 
     makeMap("map");
     let first = true;
@@ -385,16 +452,17 @@
       const all = filtered();
       // First view: area pages fit their pins; plain Map search starts zoomed into Bengaluru.
       drawPins(all, first ? !!area : !state.inView);
-      if (first && !area) map.setView(centre[state.city], MAP_START_ZOOM);
+      if (first && !area) { map.setView(centre[state.city], MAP_START_ZOOM); if (fitPad) map.panBy([0, Math.round(fitPad / 2)], { animate: false }); }
       first = false;
       const list = all;
       document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"}`;
-      document.getElementById("mitems").innerHTML = list.length ? list.map(p => `
+      document.getElementById("mitems").innerHTML = (list.length ? list.map(p => `
         <a class="mitem" href="#/p/${p.slug}" data-slug="${p.slug}">
-          <div class="mimg">${img(p.photos[0], "120px")}</div>
+          <div class="mimg">${img(p.photos[0], "(max-width: 860px) 100vw, 120px")}</div>
           <div><small>${esc(p.locality)} · ${esc(p.type)}</small><b>${esc(p.name)}</b><span class="by">${esc(p.builder)}</span><span class="pr">${esc(p.priceLabel)}</span></div>
           ${p.own ? `<em>Pick</em>` : ""}
-        </a>`).join("") : `<div class="empty">No project matches. Clear a filter or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`;
+        </a>`).join("") : `<div class="empty">No project matches. Clear a filter or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`)
+        + `<p class="mnone" id="mnone" hidden>No projects in this part of the map. Zoom out or move the map.</p><p class="small mnote">Pins mark the area, not the exact site.</p>`;
       if (state.inView) inViewOnly();
     };
     const inViewOnly = () => { const b = map.getBounds(); renderListOnly(filtered().filter(p => b.contains([p.lat, p.lng]))); };
@@ -405,12 +473,14 @@
     document.getElementById("mBhk").addEventListener("change", e => set("bhk", e.target.value));
     document.getElementById("mZone").addEventListener("change", e => set("zone", e.target.value));
     document.getElementById("mSort").addEventListener("change", e => set("sort", e.target.value));
-    document.getElementById("inView").addEventListener("change", e => { state.inView = e.target.checked; refresh(); });
+    document.getElementById("inView").addEventListener("change", e => { state.inView = e.target.checked; state.inViewTouched = true; refresh(); });
     map.on("moveend", () => { if (state.inView) inViewOnly(); });
     function renderListOnly(list) {
       document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"} in this view`;
       const items = document.getElementById("mitems");
       [...items.querySelectorAll(".mitem")].forEach(el => el.hidden = !list.some(p => p.slug === el.dataset.slug));
+      const none = document.getElementById("mnone");
+      if (none) none.hidden = list.length > 0 || !items.querySelector(".mitem");
     }
     bindCity(() => mapPage());
     app.querySelectorAll("[data-style]").forEach(b => b.addEventListener("click", () => {
@@ -423,13 +493,17 @@
     const items = document.getElementById("mitems");
     items.addEventListener("mouseover", e => { const el = e.target.closest(".mitem"); if (!el) return; const m = markers[el.dataset.slug]; if (m) { m.setIcon(pinIcon(bySlug(el.dataset.slug), true)); m.setZIndexOffset(1000); } });
     items.addEventListener("mouseout", e => { const el = e.target.closest(".mitem"); if (!el) return; const m = markers[el.dataset.slug]; if (m) { m.setIcon(pinIcon(bySlug(el.dataset.slug), false)); m.setZIndexOffset(0); } });
-    map.on("popupopen", e => { const slug = Object.keys(markers).find(s => markers[s] === e.popup._source); const el = slug && items.querySelector(`[data-slug="${slug}"]`); if (el) { items.querySelectorAll(".mitem.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } });
-    const split = document.getElementById("split");
-    document.getElementById("toList").addEventListener("click", () => split.dataset.view = "list");
-    document.getElementById("toMap").addEventListener("click", () => { split.dataset.view = "map"; setTimeout(() => map.invalidateSize(), 50); });
+    map.on("popupopen", e => {
+      // Phone: a tapped pin drops the list down so its card is in full view
+      if (phoneMQ.matches && sheetAt !== "peek") setSheet("peek");
+      const slug = Object.keys(markers).find(s => markers[s] === e.popup._source); const el = slug && items.querySelector(`[data-slug="${slug}"]`);
+      if (el) { items.querySelectorAll(".mitem.on").forEach(x => x.classList.remove("on")); el.classList.add("on"); if (!phoneMQ.matches) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+    });
+    // The map area changes size when fonts load, the phone rotates or the address bar hides: keep the sheet's stops in step
+    sheetResize = () => { if (!split.isConnected) return; setSheet(sheetAt, false); if (map) map.invalidateSize(); };
+    if (window.ResizeObserver) { let lastH = split.clientHeight; new ResizeObserver(() => { if (split.isConnected && split.clientHeight !== lastH && !drag) { lastH = split.clientHeight; sheetResize(); } }).observe(split); }
     refresh();
     setTimeout(() => map.invalidateSize(), 100);
-    window.scrollTo(0, 0);
     track("map_open", { area: area || null });
   }
 
@@ -544,6 +618,7 @@
   /* ---------- Router ---------- */
   function route() {
     document.body.classList.remove("mapmode");
+    sheetResize = null; fitPad = 0;
     if (map) { map.remove(); map = null; }
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
     const h = location.hash || "#/", onMap = h.startsWith("#/map");
