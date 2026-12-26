@@ -335,3 +335,4 @@ footer .wrap { display: flex; justify-content: space-between; gap: 20px; flex-wr
 .pc-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 .pc-head .eyebrow { justify-content: center; }
 @media (min-width: 1200px) { .pc-rail .pcard { flex: 1 1 0; min-width: 0; } .pc-nav { display: none; } }
+.prem-tag { display: inline-block; margin: 8px 0 0; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 3px; background: #b8955a; color: #1e1c1d; }

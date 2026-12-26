@@ -103,10 +103,11 @@
         <p class="by">${esc(p.builder)} · ${esc(p.type)}</p>
         <div class="cfg">${p.config.slice(0, 4).map(c => `<span>${esc(c)}</span>`).join("")}</div>
         <div class="price">${esc(p.priceLabel)}</div>
+        ${(p.priceFrom >= 200 || /luxury|premium/i.test(p.badge || "")) ? `<p class="prem-tag">Premium</p>` : ""}
         <div class="row">
           <a class="btn sm" href="#/p/${p.slug}">View</a>
           <a class="btn sm ghost" href="${waLink(`Hi Dwell Well, please send details for ${p.name}, ${p.locality}.`)}" target="_blank" rel="noopener">WhatsApp</a>
-          <button class="icon" data-share="${p.slug}" aria-label="Share ${esc(p.name)}">↗</button>
+          <button class="btn sm ghost" data-share="${p.slug}" aria-label="Share ${esc(p.name)}">Share</button>
         </div>
       </div>
     </article>`;
@@ -539,6 +540,7 @@
     if (parts[0] === "map") return mapPage();
     if (parts[0] === "area" && D.geo[parts[1]]) { const p = props.find(x => x.locality === parts[1]); if (p) state.city = p.city; return mapPage(parts[1]); }
     if (parts[0] === "type" && types.includes(parts[1])) { state.type = parts[1]; return home("properties"); }
+    if (parts[0] === "q") { state.q = decodeURIComponent(parts[1] || ""); state.type = "all"; state.shown = 12; return home("properties"); }
     if (parts[0] === "visit") return visitPage();
     if (parts[0] === "about") return home("about");
     if (["#properties", "#emi"].includes(location.hash) && document.getElementById("grid")) return;

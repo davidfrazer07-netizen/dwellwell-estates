@@ -1,7 +1,30 @@
-/* Shared site menu (26 Dec 2026): builds the phone dropdown from the page's own nav links. */
+/* Shared site menu (26 Dec 2026): builds the phone dropdown from the page's own nav links.
+   Light/dark switch (26 Dec 2026, Dave approved u1798274886368): a round button in the header on every page,
+   choice saved in localStorage ("dw-theme"). Dark stays the default. */
 (function () {
+  var root = document.documentElement, KEY = "dw-theme";
+  function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
+  function apply(t) {
+    if (t === "light") root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f3efe7" : "#1e1c1d");
+  }
+  apply(saved());
+
   var nav = document.querySelector("header.nav"); if (!nav) return;
   var right = nav.querySelector(".right"); var list = nav.querySelector("ul"); if (!right || !list) return;
+
+  var tbtn = document.createElement("button");
+  tbtn.type = "button"; tbtn.className = "themeswitch"; tbtn.innerHTML = "<i></i>";
+  function label() { var l = root.getAttribute("data-theme") === "light";
+    tbtn.setAttribute("aria-label", l ? "Switch to dark view" : "Switch to light view"); tbtn.title = l ? "Dark view" : "Light view";
+    tbtn.setAttribute("aria-pressed", l ? "true" : "false"); }
+  label();
+  tbtn.addEventListener("click", function () {
+    var t = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+    apply(t); try { localStorage.setItem(KEY, t); } catch (e) {} label();
+  });
+  right.insertBefore(tbtn, right.firstChild);
+
   var btn = document.createElement("button");
   btn.type = "button"; btn.className = "burger"; btn.setAttribute("aria-label", "Menu");
   btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "mmenu"); btn.innerHTML = "<i></i>";

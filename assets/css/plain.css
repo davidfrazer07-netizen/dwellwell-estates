@@ -88,3 +88,53 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 2000; pointer-eve
 .intro .badge { animation-delay: .15s; } .intro h1 { animation-delay: .35s; } .intro > p { animation-delay: .6s; } .hero-cta { animation-delay: .8s; }
 .intro h1, .intro .badge, .intro > p { transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .intro .badge, .intro h1, .intro > p, .hero-cta { animation: none; } body::after { display: none; } }
+
+/* ---- Light view (26 Dec 2026, Dave approved u1798274886368). Switch: header button, saved per visitor (menu.js).
+   Warm ivory, never pure white. The home film hero stays dark so "Welcome home" reads. ---- */
+:root[data-theme="light"] {
+  --ink: #f3efe7; --ink-2: #ebe6dc; --ink-3: #e1dbcf;
+  --ivory: #1e1c1d; --ivory-2: #3b3738; --muted: #625d5e;
+  --blue-2: #3a657d; --line: rgba(30, 28, 29, .14);
+  --mi-track: rgba(30, 28, 29, .2);
+  color-scheme: light;
+}
+:root[data-theme="light"] body { background: linear-gradient(180deg, #f3efe7 0%, #f1ece3 50%, #f4f0e9 100%) fixed !important; color: var(--ivory); }
+:root[data-theme="light"] body::after { opacity: .05; mix-blend-mode: multiply; }
+
+/* Header: ivory bar, logo turned dark (blue line keeps its colour) */
+:root[data-theme="light"] header.nav, :root[data-theme="light"] .nav.solid { background: rgba(243, 239, 231, .96) !important; }
+:root[data-theme="light"] header.nav .logo img, :root[data-theme="light"] footer .lockup { filter: invert(1) hue-rotate(180deg); }
+
+/* Dark islands: the home film and the header while it floats over it */
+:root[data-theme="light"] #hero,
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) {
+  --ink: #1e1c1d; --ink-2: #282526; --ink-3: #322f30;
+  --ivory: #f4f4f5; --ivory-2: #cfcdce; --muted: #a8a6a7;
+  --blue-2: #92b6ca; --line: rgba(243, 239, 231, .12);
+  color: var(--ivory);
+}
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) { background: transparent !important; }
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) .logo img { filter: none; }
+
+/* Surfaces that were hard-coded dark */
+:root[data-theme="light"] .formcard { background: var(--ink-2) !important; }
+:root[data-theme="light"] .band { background: #e7e2d8 !important; }
+:root[data-theme="light"] .photo:not([role="img"]) { background-color: #dcd6ca !important; }
+:root[data-theme="light"] .pcard, :root[data-theme="light"] .cta-card { background: var(--ink-2) !important; }
+:root[data-theme="light"] .pcard:hover, :root[data-theme="light"] .cta-card:hover, :root[data-theme="light"] .card:hover { background: var(--ink-3) !important; }
+:root[data-theme="light"] .mitem.on { background: rgba(30, 28, 29, .05); }
+:root[data-theme="light"] .btn.ghost:not(#hero *) { color: var(--ivory); border-color: rgba(30, 28, 29, .3); }
+:root[data-theme="light"] .btn.ghost:not(#hero *):hover { border-color: var(--ivory); background: rgba(30, 28, 29, .04); }
+:root[data-theme="light"] .tile[aria-pressed="true"] { background: #dbe5ea; }
+:root[data-theme="light"] .chip:hover { border-color: rgba(30, 28, 29, .35); }
+:root[data-theme="light"] .hero-map::after { background: linear-gradient(180deg, transparent 50%, rgba(235, 230, 220, .9)); }
+:root[data-theme="light"] .mstyles, :root[data-theme="light"] .legend { background: rgba(243, 239, 231, .94); }
+:root[data-theme="light"] .leaflet-control-attribution { background: rgba(243, 239, 231, .85) !important; }
+:root[data-theme="light"] .pc-arrow:hover { background: rgba(30, 28, 29, .04); }
+/* Badges sit on photos: keep them dark with light text */
+:root[data-theme="light"] .photo .badges span:not(.pick) { color: #f4f4f5; border-color: rgba(243, 239, 231, .2); }
+:root[data-theme="light"] .photo .badges span.pick { background: #92b6ca; border-color: #92b6ca; color: #1e1c1d; }
+
+/* Smooth change when the switch is pressed (colours only) */
+body, .band, .mmenu a { transition: background-color .35s, color .35s; }
+@media (prefers-reduced-motion: reduce) { body, .band, .mmenu a { transition: none; } }

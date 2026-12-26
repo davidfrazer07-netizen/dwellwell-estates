@@ -32,3 +32,22 @@
   .nav .right > .btn:not(.keep) { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .mmenu, .mmenu.open, .burger i, .burger i::before, .burger i::after { transition: none; } }
+
+/* Light/dark switch (26 Dec 2026): round button, a half-filled circle drawn in CSS. Shows on phone and laptop. */
+.themeswitch { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; flex: 0 0 auto; border-radius: 50%;
+  border: 1px solid var(--line, rgba(243,239,231,.16)); background: transparent; color: var(--ivory, #f3efe7); cursor: pointer; padding: 0;
+  -webkit-tap-highlight-color: transparent; transition: border-color .2s, color .2s; }
+.themeswitch:hover { border-color: var(--blue-2, #8fb3c9); }
+.themeswitch:active { transform: scale(.92); }
+.themeswitch i { display: block; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor;
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+:root[data-theme="light"] .themeswitch i { transform: rotate(180deg); }
+@media (max-width: 860px) { .themeswitch { width: 44px; height: 44px; } }
+
+/* Light view: menu pieces */
+:root[data-theme="light"] .burger { background: rgba(243,239,231,.8); }
+:root[data-theme="light"] .mmenu { background: #f3efe7; }
+:root[data-theme="light"] .mmenu a:active, :root[data-theme="light"] .mmenu a:hover { background: rgba(30,28,29,.05); }
+/* Over the dark home film (header not yet solid) the buttons stay dark */
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) .burger { background: rgba(30,28,29,.55); }
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) .mmenu { background: #232122; }

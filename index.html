@@ -46,8 +46,9 @@
 @media (min-width: 861px) { .svc dl div { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
 @media (max-width: 520px) { .svc dt { font-size: 26px; } .svc { gap: 48px; margin-top: 48px; } }
 </style>
-<link rel="stylesheet" href="assets/css/menu.css?v=202612260500">
-<link rel="stylesheet" href="assets/css/plain.css?v=202612260520">
+<link rel="stylesheet" href="assets/css/home-sections.css?v=202612261440">
+<link rel="stylesheet" href="assets/css/menu.css?v=202612261445">
+<link rel="stylesheet" href="assets/css/plain.css?v=202612261445">
 </head>
 <body data-wa="919148502930">
 
@@ -60,6 +61,7 @@
       <li><a class="on" aria-current="page" href="./">Home</a></li>
       <li><a href="properties/">Properties</a></li>
       <li><a href="properties/#/map">Map search</a></li>
+      <li><a href="#services">Services</a></li>
       <li><a href="about/">About us</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
@@ -99,6 +101,16 @@
   </section>
 
   <!-- Projects: each one flies toward the camera as you scroll -->
+  <!-- Section 1: find a home. Buy / Rent, New launch, Top locations, Luxury, Map search (home-sections.js) -->
+  <section class="block" id="find">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Homes across <em class="accent">North Bengaluru.</em></h2>
+      </div>
+      <div id="hs-find"></div>
+    </div>
+  </section>
+
   <section class="showcase" id="projects" aria-label="Featured projects">
     <div class="tunnel" id="tunnel">
       <div class="view">
@@ -179,13 +191,13 @@
   <section class="block" id="browse">
     <div class="wrap">
       <div class="reveal">
-        <h2>Find your <em class="accent">next home.</em></h2>
+        <h2>Apartments, plots, villas <em class="accent">and townships.</em></h2>
       </div>
       <nav class="browse reveal" aria-label="Browse properties by type">
         <a href="properties/#/type/Apartments"><b>Apartments</b><span>New launches and ready-to-move flats.</span><i>See apartments</i></a>
         <a href="properties/#/type/Villas"><b>Villas</b><span>Villa communities across Bengaluru.</span><i>See villas</i></a>
         <a href="properties/#/type/Plots"><b>Plots</b><span>Plotted developments on the growth corridors.</span><i>See plots</i></a>
-        <a href="properties/#/type/Townships"><b>Pre-launch</b><span>Townships and early-access launches.</span><i>See pre-launch</i></a>
+        <a href="properties/#/type/Townships"><b>Township</b><span>Integrated townships and early-access launches.</span><i>See townships</i></a>
       </nav>
       <div class="browse-cta reveal">
         <a class="btn" href="properties/#/map">Search on the map</a>
@@ -194,12 +206,37 @@
     </div>
   </section>
 
+  <!-- Section 3: top areas of North Bangalore -->
+  <section class="block" id="areas">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Top areas of <em class="accent">North Bangalore.</em></h2>
+      </div>
+      <div id="hs-areas"></div>
+    </div>
+  </section>
+
+  <section class="block" id="latest">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Latest <em class="accent">projects.</em></h2>
+        <p class="lede" style="margin-top:20px">New launches and pre-launch offers we are showing now.</p>
+      </div>
+      <div id="hs-latest"></div>
+    </div>
+  </section>
+
   <!-- Services: the full residential service stack (from Dave's services slide, 26 Dec 2026) -->
   <section class="block" id="services">
     <div class="wrap">
       <div class="reveal">
         <h2>A complete residential <em class="accent">property service.</em></h2>
-        <p class="lede" style="margin-top:20px">From the first shortlist to the keys, and long after you move in.</p>
+        <p class="lede" style="margin-top:20px">Primary sales, resale and rentals. From the first shortlist to the keys, and long after you move in.</p>
+        <ul class="svc-kinds">
+          <li><b>Primary</b><span>New launches and under-construction homes, direct from the builder at launch prices.</span></li>
+          <li><b>Resale</b><span>Ready homes from owners, with title checks, valuation and loan transfer support.</span></li>
+          <li><b>Rental</b><span>Verified flats and villas for tenants, and tenant matching for owners.</span></li>
+        </ul>
       </div>
       <div class="svc">
         <div class="reveal">
@@ -250,6 +287,20 @@
         <blockquote class="reveal"><p>“I absolutely love the place; it’s exactly the home I was looking for.”</p><cite>Google review</cite></blockquote>
         <blockquote class="reveal"><p>“I had a wonderful experience with Dwell Well Estate while renting my flat.”</p><cite>Google review</cite></blockquote>
       </div>
+      <div class="rev-links reveal">
+        <a class="btn" href="https://www.google.com/maps/search/?api=1&amp;query=DwellWell+Estate+Sampigehalli+Bengaluru" target="_blank" rel="noopener">Read all reviews on Google</a>
+        <a class="btn ghost" href="https://www.google.com/maps/search/?api=1&amp;query=DwellWell+Estate+Sampigehalli+Bengaluru" target="_blank" rel="noopener">Write a review</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="builders">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Recommended <em class="accent">builders.</em></h2>
+        <p class="lede" style="margin-top:20px">Developers whose projects we sell most. Tap one to see their homes.</p>
+      </div>
+      <div id="hs-builders"></div>
     </div>
   </section>
 
@@ -288,6 +339,8 @@
 <script src="assets/js/hero.js?v=202612260440"></script>
 <script src="assets/js/micro.js?v=202612242215"></script>
 <script src="assets/js/micro-init.js?v=202612260500"></script>
-<script src="assets/js/menu.js?v=202612260500"></script>
+<script src="properties/data.js?v=202612261440"></script>
+<script src="assets/js/home-sections.js?v=202612261440"></script>
+<script src="assets/js/menu.js?v=202612261445"></script>
 </body>
 </html>

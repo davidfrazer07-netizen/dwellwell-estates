@@ -1,0 +1,108 @@
+/* DwellWell home sections + enquiry pop-up (26 Dec 2026). Phone first. Follows ui/WEB-RULES.md:
+   small corners, no shadows, no glass, no arrows or emoji, colour change only on hover. */
+
+/* Buy / Rent and filter tabs */
+.hs-bar { display: flex; flex-direction: column; gap: 14px; margin-top: 32px; }
+.hs-mode { display: inline-flex; align-self: flex-start; background: var(--ink-2, #282526); border-radius: 4px; padding: 4px; }
+.hs-mode button { font: 700 15px var(--sans, inherit); color: var(--ivory-2, #d8d3ca); background: transparent; border: 0; border-radius: 3px; padding: 10px 22px; cursor: pointer; transition: background .2s, color .2s; }
+.hs-mode button[aria-selected="true"] { background: var(--blue, #4f7a94); color: #fff; }
+.hs-tabs { display: flex; flex-wrap: wrap; gap: 8px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+.hs-tabs::-webkit-scrollbar { display: none; }
+.hs-tabs button, .hs-maplink { flex: none; font: 600 14px var(--sans, inherit); white-space: nowrap; color: var(--ivory-2, #d8d3ca); background: transparent;
+  border: 1px solid var(--line, rgba(243,239,231,.16)); border-radius: 4px; padding: 9px 14px; cursor: pointer; text-decoration: none; transition: background .2s, color .2s, border-color .2s; }
+.hs-tabs button[aria-selected="true"] { background: var(--ivory, #f3efe7); color: var(--ink, #1e1c1d); border-color: var(--ivory, #f3efe7); }
+.hs-maplink { color: var(--blue-2, #8fb3c9); }
+
+/* Listing rail: swipe on phones, scroll on laptops */
+.hs-rail { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; margin: 24px -24px 0; padding: 4px 24px 18px; scroll-padding: 0 24px;
+  scrollbar-width: thin; scrollbar-color: var(--blue-2, #8fb3c9) transparent; }
+.hs-card { flex: 0 0 82vw; max-width: 340px; scroll-snap-align: start; background: var(--ink-2, #282526); border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; }
+.hs-ph { display: block; aspect-ratio: 16 / 10; background: #2a2e30 center / cover no-repeat; }
+.hs-body { padding: 18px 18px 20px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.hs-loc { margin: 0; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--blue-2, #8fb3c9); }
+.hs-card h3 { margin: 2px 0 0; font-size: 24px; line-height: 1.15; }
+.hs-card h3 a { color: inherit; text-decoration: none; }
+.hs-by { margin: 0; font-size: 14px; color: var(--muted, #9a958c); }
+.hs-price { margin: 6px 0 0; font-size: 16px; font-weight: 700; color: var(--ivory, #f3efe7); }
+.hs-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.hs-tag { font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 4px 8px; border-radius: 3px; background: rgba(255,255,255,.06); color: var(--ivory-2, #d8d3ca); }
+.hs-tag.prem { background: #b8955a; color: #1e1c1d; }
+.hs-act { display: flex; gap: 8px; margin-top: auto; padding-top: 16px; }
+.hs-btn { flex: 1; text-align: center; font: 700 14px var(--sans, inherit); padding: 11px 10px; border-radius: 4px; border: 1px solid var(--blue, #4f7a94); background: var(--blue, #4f7a94); color: #fff; text-decoration: none; cursor: pointer; transition: opacity .2s, background .2s; }
+.hs-btn.ghost { background: transparent; color: var(--ivory, #f3efe7); border-color: var(--line, rgba(243,239,231,.16)); }
+.hs-btn:hover { opacity: .88; }
+.hs-ask { justify-content: center; }
+.hs-ask p { color: var(--ivory-2, #d8d3ca); font-size: 15px; line-height: 1.7; margin: 8px 0 0; }
+.hs-empty { color: var(--muted, #9a958c); padding: 24px 0; }
+.hs-link { background: none; border: 0; padding: 0; color: var(--blue-2, #8fb3c9); font: inherit; text-decoration: underline; cursor: pointer; }
+.hs-more { margin-top: 12px; }
+
+/* Top areas of North Bangalore */
+.hs-areas { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
+.hs-area { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 4px; background: var(--ink-2, #282526); color: var(--ivory, #f3efe7); text-decoration: none; transition: background .2s; }
+.hs-area:hover { background: #2f2c2d; }
+.hs-area b { font-family: var(--display, inherit); font-weight: 400; font-size: 34px; line-height: 1.05; }
+.hs-area .hs-n { font-size: 13px; font-weight: 700; color: var(--blue-2, #8fb3c9); }
+.hs-area span { color: var(--ivory-2, #d8d3ca); font-size: 15px; line-height: 1.6; }
+.hs-area .hs-go { margin-top: 6px; color: var(--blue-2, #8fb3c9); font-weight: 700; font-size: 14px; }
+
+/* Recommended builders */
+.hs-builders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 32px; }
+.hs-builder { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 4px; background: var(--ink-2, #282526); color: var(--ivory, #f3efe7); text-decoration: none; transition: background .2s; }
+.hs-builder:hover { background: #2f2c2d; }
+.hs-builder b { font-size: 16px; }
+.hs-builder span { font-size: 13px; color: var(--muted, #9a958c); }
+
+/* Google reviews links */
+.rev-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+
+/* Laptop */
+@media (min-width: 761px) {
+  .hs-bar { flex-direction: row; align-items: center; justify-content: space-between; }
+  .hs-card { flex-basis: 300px; }
+  .hs-areas { grid-template-columns: 1fr 1fr; }
+  .hs-builders { grid-template-columns: repeat(4, 1fr); }
+}
+@media (min-width: 1100px) { .hs-rail { margin: 24px 0 0; padding: 4px 0 18px; scroll-padding: 0; } }
+
+/* Enquiry pop-up */
+.enq { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; }
+.enq[hidden] { display: none; }
+.enq-back { position: absolute; inset: 0; background: rgba(14,13,13,.72); }
+.enq-box { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; background: #232122; color: var(--ivory, #f3efe7);
+  border-radius: 6px 6px 0 0; padding: 26px 22px calc(22px + env(safe-area-inset-bottom)); animation: enq-up .35s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes enq-up { from { transform: translateY(40px); opacity: 0; } }
+.enq-box h2 { font-size: 30px; line-height: 1.1; margin: 0 40px 6px 0; }
+.enq-sub { margin: 0 0 18px; color: var(--muted, #9a958c); font-size: 14px; }
+.enq-x { position: absolute; top: 14px; right: 14px; background: transparent; border: 1px solid var(--line, rgba(243,239,231,.16)); color: var(--ivory-2, #d8d3ca); border-radius: 4px; font: 600 13px var(--sans, inherit); padding: 7px 10px; cursor: pointer; }
+.enq-seg { display: flex; background: var(--ink, #1e1c1d); border-radius: 4px; padding: 4px; margin-bottom: 14px; }
+.enq-seg label { flex: 1; }
+.enq-seg input { position: absolute; opacity: 0; pointer-events: none; }
+.enq-seg span { display: block; text-align: center; padding: 10px 0; border-radius: 3px; font-weight: 700; font-size: 15px; color: var(--ivory-2, #d8d3ca); cursor: pointer; }
+.enq-seg input:checked + span { background: var(--blue, #4f7a94); color: #fff; }
+.enq-seg input:focus-visible + span { outline: 2px solid var(--blue-2, #8fb3c9); }
+.enq-f { display: block; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted, #9a958c); margin-bottom: 12px; }
+.enq-f input, .enq-f select { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font: 16px var(--sans, inherit); color: var(--ivory, #f3efe7);
+  background: var(--ink, #1e1c1d); border: 1px solid var(--line, rgba(243,239,231,.16)); border-radius: 4px; padding: 12px; letter-spacing: 0; text-transform: none; }
+.enq-err { color: #e8a0a0; font-size: 14px; min-height: 1em; margin: 0 0 8px; }
+.enq-go { width: 100%; font-size: 17px; padding: 16px; }
+.enq-fab { position: fixed; right: 22px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 59; font: 700 15px var(--sans, inherit); color: #fff; background: var(--blue, #4f7a94);
+  border: 0; border-radius: 4px; padding: 13px 18px; cursor: pointer; }
+.enq-open, .enq-open body { overflow: hidden; }
+@media (min-width: 761px) { .enq { align-items: center; } .enq-box { border-radius: 6px; padding: 32px 30px; } }
+@media (prefers-reduced-motion: reduce) { .enq-box { animation: none; } }
+
+/* Services: primary / resale / rental */
+.svc-kinds { list-style: none; padding: 0; margin: 28px 0 8px; display: grid; gap: 10px; }
+.svc-kinds li { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 4px; background: var(--ink-2, #282526); }
+.svc-kinds b { font-size: 18px; }
+.svc-kinds span { color: var(--ivory-2, #d8d3ca); font-size: 15px; line-height: 1.6; }
+@media (min-width: 761px) { .svc-kinds { grid-template-columns: repeat(3, 1fr); } }
+
+/* Light view (Rohan's day/night switch) */
+:root[data-theme="light"] .enq-box { background: #f3efe7; }
+:root[data-theme="light"] .hs-area:hover, :root[data-theme="light"] .hs-builder:hover { background: var(--ink-3, #e1dbcf); }
+:root[data-theme="light"] .hs-tag { background: rgba(30,28,29,.07); }
+:root[data-theme="light"] .hs-tag.prem { background: #b8955a; color: #1e1c1d; }
+:root[data-theme="light"] .hs-ph { background-color: #dcd6ca; }
+:root[data-theme="light"] .enq-err { color: #a33b3b; }
