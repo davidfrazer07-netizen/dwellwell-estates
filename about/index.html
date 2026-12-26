@@ -6,7 +6,7 @@
 <title>About us | Dwell Well Estates, North Bengaluru</title>
 <link rel="canonical" href="https://davidfrazer07-netizen.github.io/dwellwell-estates/about/">
 <meta property="og:url" content="https://davidfrazer07-netizen.github.io/dwellwell-estates/about/">
-<meta name="description" content="About Dwell Well Estate Pvt Ltd, a North Bengaluru real estate partner, and the people behind every home: directors Shaik Salman, Abdul Azeem and Abu Talha, and business development manager Jathan Antony.">
+<meta name="description" content="About Dwell Well Estate Pvt Ltd, a North Bengaluru real estate partner, and the people behind every home: directors, sales, operations and support.">
 <meta property="og:title" content="About Dwell Well Estates | The people behind every home">
 <meta property="og:description" content="Meet the directors and team of Dwell Well Estates, North Bengaluru.">
 <meta property="og:image" content="https://davidfrazer07-netizen.github.io/dwellwell-estates/assets/brand/logo-badge.png">
@@ -19,39 +19,33 @@
 <link rel="stylesheet" href="../assets/css/site.css?v=202612270014">
 <link rel="stylesheet" href="../assets/css/micro.css?v=202612270014">
 <style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}
-/* Contact cards that scroll sideways (26 Dec 2026); all 4 fit on wide screens, full bios shown */
-.pc-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+/* Team cards: Dave's own card designs, shown as designed, scrolling sideways (26 Dec 2026) */
+.pc-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
 .pc-nav { display: flex; gap: 10px; align-items: center; }
 .pc-nav.fits { display: none; }
 .pc-hint { font-size: 13px; color: var(--muted); margin: 0 6px 0 0; white-space: nowrap; }
-.pc-arrow { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ivory); font-size: 20px; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
+.pc-arrow { min-width: 72px; height: 48px; padding: 0 18px; font-size: 14px; font-weight: 700; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ivory); font-size: 20px; cursor: pointer; transition: background .2s, border-color .2s, opacity .2s; }
 .pc-arrow:hover { border-color: var(--blue-2); background: rgba(255,255,255,.04); }
 .pc-arrow:active { transform: scale(.94); }
 .pc-arrow[disabled] { opacity: .3; cursor: default; }
 .pc-rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; margin-top: 48px; padding: 4px 24px 28px; scroll-padding: 0 24px; scrollbar-width: thin; scrollbar-color: var(--blue-2) transparent; }
 .pc-rail:focus-visible { outline: 2px solid var(--blue-2); outline-offset: -2px; }
-.pcard { flex: 0 0 340px; scroll-snap-align: start; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-radius: 4px; padding: 28px; display: flex; flex-direction: column; transition: border-color .25s, transform .25s; }
-.pcard:hover { border-color: var(--blue-2); }
-@media (min-width: 1200px) { .pc-rail { max-width: 1440px; margin-left: auto; margin-right: auto; } .pcard { flex: 1 1 0; min-width: 0; } }
-.pc-top { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
-.pcard .photo { flex: 0 0 96px; width: 96px; height: 96px; border-radius: 50%; background-repeat: no-repeat; background-size: 316.8% auto; border: 1px solid var(--line); }
-.pcard h3 { font-size: 26px; margin: 0 0 4px; line-height: 1.1; }
-.pcard .title { font-size: 13px; color: var(--muted); margin: 0; }
-.pcard .role { font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--blue-2); margin: 0 0 12px; }
-.pcard .bio { color: var(--ivory-2); font-size: 14px; line-height: 1.6; margin: 0 0 24px; flex: 1; }
-.pc-actions { display: flex; gap: 10px; margin-top: auto; }
+.pcard { flex: 0 0 360px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 14px; }
+.pc-rail .pcard { background: none !important; border: 0 !important; padding: 0 !important; }   /* the card image is the card */
+.pcard .cardimg { display: block; width: 100%; aspect-ratio: 1044 / 1507; border-radius: 4px; background: linear-gradient(100deg, #262425 30%, #302d2e 50%, #262425 70%) 0 0 / 200% 100%; animation: pc-shimmer 1.4s linear infinite; overflow: hidden; }
+.pcard .cardimg.loaded { animation: none; background: #000; }
+.pcard .cardimg img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s; }
+.pcard .cardimg.loaded img { opacity: 1; }
+@keyframes pc-shimmer { to { background-position: -200% 0; } }
+.pc-actions { display: flex; gap: 10px; }
 .pc-btn { flex: 1; text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 12px 10px; border-radius: 999px; background: var(--blue-2); color: var(--ink); white-space: nowrap; transition: transform .15s, opacity .2s; }
 .pc-btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
 .pc-btn:hover { opacity: .88; } .pc-btn:active { transform: scale(.96); }
 .pc-dots { display: none; justify-content: center; gap: 8px; margin-top: -8px; }
 .pc-dots button { width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
 .pc-dots button.on { background: var(--blue-2); width: 22px; border-radius: 4px; }
-@media (max-width: 640px) { .pcard { flex-basis: 80vw; padding: 24px; } .pc-arrow { display: none; } .pc-rail { gap: 14px; } .pc-dots { display: flex; } }
-@media (prefers-reduced-motion: reduce) { .pc-rail { scroll-behavior: auto; } .pcard, .pcard:hover { transition: none; transform: none; } }
-
-/* People heading centred, arrows under it (26 Dec 2026) */
-.pc-head { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
-.pc-head .eyebrow { justify-content: center; }
+@media (max-width: 640px) { .pcard { flex-basis: 86vw; } .pc-arrow { display: none; } .pc-rail { gap: 14px; } .pc-dots { display: flex; } }
+@media (prefers-reduced-motion: reduce) { .pc-rail { scroll-behavior: auto; } .pcard .cardimg { animation: none; } }
 </style>
 <style>
 /* About us page (added 25 Dec 2026) */
@@ -70,7 +64,7 @@
 .ab-jump { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 @media (max-width: 960px) { .ab-hero { padding: 132px 0 64px; } }
 
-/* Our services (moved here from the homepage, 26 Dec 2026): a list in two groups, no cards */
+/* Our services: a list in two groups, no cards */
 .svc { display: grid; grid-template-columns: 1fr; gap: 64px; margin-top: 64px; max-width: 1040px; }
 .svc h3 { font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; color: var(--blue-2); margin: 0 0 8px; letter-spacing: 0; text-transform: none; }
 .svc dl { margin: 0; }
@@ -168,62 +162,45 @@
         <div>
           <h2>The people behind <em class="accent">every home.</em></h2>
         </div>
-        <div class="pc-nav" aria-label="Scroll the contact cards">
-          <p class="pc-hint">Scroll for all 4</p>
-          <button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button>
-          <button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button>
+        <div class="pc-nav" aria-label="Scroll the team cards">
+          <p class="pc-hint">Scroll for all 8</p>
+          <button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">Prev</button>
+          <button type="button" class="pc-arrow" data-dir="1" aria-label="Next">Next</button>
         </div>
       </div>
     </div>
-    <div class="pc-rail" id="team" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
-        <article class="pcard">
-          <div class="pc-top">
-            <div class="photo" role="img" aria-label="Shaik Salman" style="background-image:url('../assets/directors/shaik-salman.jpeg');background-position:28% 0%"></div>
-            <div><h3>Shaik Salman</h3><p class="title">Managing Director</p></div>
-          </div>
-          <p class="role">Client &amp; Investor Relations</p>
-          <p class="bio">Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.</p>
-          <div class="pc-actions">
-            <a class="pc-btn" href="tel:+919663505055">Call 96635 05055</a>
-            <a class="pc-btn ghost" href="https://wa.me/919663505055" target="_blank" rel="noopener">WhatsApp</a>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pc-top">
-            <div class="photo" role="img" aria-label="Abdul Azeem" style="background-image:url('../assets/directors/abdul-azeem.jpeg');background-position:19.8% 1%"></div>
-            <div><h3>Abdul Azeem</h3><p class="title">Managing Director</p></div>
-          </div>
-          <p class="role">Sourcing &amp; Portfolio Acquisition</p>
-          <p class="bio">Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.</p>
-          <div class="pc-actions">
-            <a class="pc-btn" href="tel:+919148502930">Call 91485 02930</a>
-            <a class="pc-btn ghost" href="https://wa.me/919148502930" target="_blank" rel="noopener">WhatsApp</a>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pc-top">
-            <div class="photo" role="img" aria-label="Abu Talha" style="background-image:url('../assets/directors/abu-talha.jpeg');background-position:18.9% 1%"></div>
-            <div><h3>Abu Talha</h3><p class="title">Managing Director</p></div>
-          </div>
-          <p class="role">Business Strategy &amp; Deal Structuring</p>
-          <p class="bio">Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.</p>
-          <div class="pc-actions">
-            <a class="pc-btn" href="tel:+919148512930">Call 91485 12930</a>
-            <a class="pc-btn ghost" href="https://wa.me/919148512930" target="_blank" rel="noopener">WhatsApp</a>
-          </div>
-        </article>
-        <article class="pcard">
-          <div class="pc-top">
-            <div class="photo" role="img" aria-label="Jathan Antony" style="background-image:url('../assets/directors/jathan-antony.jpeg');background-size:281px auto;background-position:-51px -5px"></div>
-            <div><h3>Jathan Antony</h3><p class="title">Business Development Manager</p></div>
-          </div>
-          <p class="role">Business Development &amp; Sales Strategy · 10+ years in sales</p>
-          <p class="bio">Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio. His feel for what each customer needs has turned many first conversations into long-term associations.</p>
-          <div class="pc-actions">
-            <a class="pc-btn" href="tel:+918904280680">Call 89042 80680</a>
-            <a class="pc-btn ghost" href="https://wa.me/918904280680" target="_blank" rel="noopener">WhatsApp</a>
-          </div>
-        </article>
+    <div class="pc-rail" id="team" tabindex="0" aria-label="Team cards: swipe or scroll sideways">
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/shaik-salman.jpg" width="1044" height="1507" loading="lazy" alt="Shaik Salman, Managing Director, Client Relations and Investor Relations. 96635 05055"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+919663505055">Call 96635 05055</a><a class="pc-btn ghost" href="https://wa.me/919663505055" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/abdul-azeem.jpg" width="1044" height="1507" loading="lazy" alt="Abdul Azeem, Managing Director, Sourcing and Portfolio Acquisition. 91485 02930"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+919148502930">Call 91485 02930</a><a class="pc-btn ghost" href="https://wa.me/919148502930" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/abu-talha.jpg" width="1044" height="1507" loading="lazy" alt="Abu Talha, Managing Director, Business Strategy and Deal Structuring. 91485 12930"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+919148512930">Call 91485 12930</a><a class="pc-btn ghost" href="https://wa.me/919148512930" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/jathan-antony.jpg" width="1044" height="1507" loading="lazy" alt="Jathan Antony, Business Development Manager, 10+ years in sales. 89042 80680"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+918904280680">Call 89042 80680</a><a class="pc-btn ghost" href="https://wa.me/918904280680" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/abdul-hafeez.jpg" width="1044" height="1507" loading="lazy" alt="Abdul Hafeez, Sales Head, 3+ years experience. 91480 13339"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+919148013339">Call 91480 13339</a><a class="pc-btn ghost" href="https://wa.me/919148013339" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/shaik-sufiyan.jpg" width="1044" height="1507" loading="lazy" alt="Shaik Sufiyan, Sales Head, 3+ years in real estate sales. 80951 32500"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+918095132500">Call 80951 32500</a><a class="pc-btn ghost" href="https://wa.me/918095132500" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/shaik-sayeed.jpg" width="1044" height="1507" loading="lazy" alt="Shaik Sayeed, Operations Head, 4+ years in real estate. 74060 70618"></div>
+        <div class="pc-actions"><a class="pc-btn" href="tel:+917406070618">Call 74060 70618</a><a class="pc-btn ghost" href="https://wa.me/917406070618" target="_blank" rel="noopener">WhatsApp</a></div>
+      </article>
+      <article class="pcard">
+        <div class="cardimg"><img src="cards/mohammed-anas.jpg" width="1044" height="1507" loading="lazy" alt="Mohammed Anas, Backend Team, 4+ years in customer support"></div>
+      </article>
     </div>
     <div class="pc-dots" aria-hidden="true"></div>
   </section>
@@ -260,7 +237,6 @@
 
 <script src="../assets/js/contact.js?v=202612270014" defer></script>
 <script>
-  // Solid nav on scroll and section reveals (same as the visit page)
   (function () {
     var nav = document.getElementById("nav");
     function onScroll() { nav.classList.toggle("solid", window.scrollY > 40); }
@@ -273,12 +249,14 @@
 <script src="../assets/js/micro.js?v=202612270014" defer></script>
 <script src="../assets/js/micro-init.js?v=202612270014" defer></script>
 <script>
-// Contact cards: arrows + dots only when the cards don't all fit
+// Card images: shimmer until loaded
+document.querySelectorAll('.cardimg img').forEach(function(i){var b=i.parentNode;function ok(){b.classList.add('loaded');}if(i.complete&&i.naturalWidth)ok();else{i.addEventListener('load',ok);i.addEventListener('error',ok);}});
+// Team cards: arrows + dots only when the cards don't all fit
 (function(){var r=document.querySelector('.pc-rail');if(!r)return;
 var nav=document.querySelector('.pc-nav'),bs=document.querySelectorAll('.pc-arrow'),cards=r.querySelectorAll('.pcard'),dots=document.querySelector('.pc-dots');
-cards.forEach(function(c,i){var d=document.createElement('button');d.type='button';d.addEventListener('click',function(){r.scrollTo({left:c.offsetLeft-r.offsetLeft-24,behavior:'smooth'});});dots.appendChild(d);});
+cards.forEach(function(c,i){var d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Card '+(i+1));d.addEventListener('click',function(){r.scrollTo({left:c.offsetLeft-r.offsetLeft-24,behavior:'smooth'});});dots.appendChild(d);});
 var ds=dots.querySelectorAll('button');
-function step(){var c=cards[0];return c?c.getBoundingClientRect().width+20:360;}
+function step(){var c=cards[0];return c?c.getBoundingClientRect().width+20:380;}
 function upd(){var m=r.scrollWidth-r.clientWidth-2,fits=m<=0;nav.classList.toggle('fits',fits);dots.style.visibility=fits?'hidden':'';
 bs[0].disabled=r.scrollLeft<=2;bs[1].disabled=r.scrollLeft>=m;
 var i=Math.round(r.scrollLeft/step());if(r.scrollLeft>=m-2)i=cards.length-1;ds.forEach(function(d,k){d.classList.toggle('on',k===i);});}
