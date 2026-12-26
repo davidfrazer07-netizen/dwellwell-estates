@@ -89,51 +89,71 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 2000; pointer-eve
 .intro h1, .intro .badge, .intro > p { transition: transform .5s cubic-bezier(.2,.8,.2,1); will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .intro .badge, .intro h1, .intro > p, .hero-cta { animation: none; } body::after { display: none; } }
 
-/* ---- Light view (26 Dec 2026, Dave approved u1798274886368). Switch: header button, saved per visitor (menu.js).
-   Warm ivory, never pure white. The home film hero stays dark so "Welcome home" reads. ---- */
+/* ---- Light view v2: premium luxury light (26 Dec 2026, Dave m1798306527289).
+   Warm linen page, champagne surfaces, espresso type, antique bronze accents, deep slate buttons (from the logo's blue).
+   Never pure white. The home film hero stays dark so "Welcome home" reads. Switch: header button (menu.js). ---- */
 :root[data-theme="light"] {
-  --ink: #f3efe7; --ink-2: #ebe6dc; --ink-3: #e1dbcf;
-  --ivory: #1e1c1d; --ivory-2: #3b3738; --muted: #625d5e;
-  --blue-2: #3a657d; --line: rgba(30, 28, 29, .14);
-  --mi-track: rgba(30, 28, 29, .2);
+  --ink: #f3eee6; --ink-2: #eae3d7; --ink-3: #ded5c6;
+  --ivory: #221e1b; --ivory-2: #4a433d; --muted: #6c6157;
+  --blue: #2e4756; --blue-mid: #3b5869;
+  --blue-2: #7e5e2f; --line: rgba(34, 30, 27, .12);
+  --mi-track: rgba(34, 30, 27, .18);
   color-scheme: light;
 }
-:root[data-theme="light"] body { background: linear-gradient(180deg, #f3efe7 0%, #f1ece3 50%, #f4f0e9 100%) fixed !important; color: var(--ivory); }
-:root[data-theme="light"] body::after { opacity: .05; mix-blend-mode: multiply; }
+:root[data-theme="light"] body { background: linear-gradient(180deg, #f4efe7 0%, #f1eae0 55%, #f3eee6 100%) fixed !important; color: var(--ivory); }
+:root[data-theme="light"] body::after { opacity: .045; mix-blend-mode: multiply; }
+:root[data-theme="light"] ::selection { background: #c9a96e; color: #221e1b; }
+:root[data-theme="light"] h1, :root[data-theme="light"] h2 { color: #1f1b18; }
+:root[data-theme="light"] .eyebrow { color: var(--blue-2); }
 
-/* Header: ivory bar, logo turned dark (blue line keeps its colour) */
-:root[data-theme="light"] header.nav, :root[data-theme="light"] .nav.solid { background: rgba(243, 239, 231, .96) !important; }
+/* Header: linen bar, logo turned dark (blue line keeps its colour) */
+:root[data-theme="light"] header.nav, :root[data-theme="light"] .nav.solid { background: rgba(243, 238, 230, .97) !important; }
 :root[data-theme="light"] header.nav .logo img, :root[data-theme="light"] footer .lockup { filter: invert(1) hue-rotate(180deg); }
+:root[data-theme="light"] .nav ul a { color: var(--ivory-2); }
+:root[data-theme="light"] .nav ul a:hover, :root[data-theme="light"] .nav ul a.on { color: var(--ivory); }
+
+/* Buttons: deep slate with linen text; outline buttons in espresso */
+:root[data-theme="light"] .btn:not(#hero *):not(.ghost) { background: var(--blue); color: #f6f1e8; }
+:root[data-theme="light"] .btn:not(#hero *):not(.ghost):hover { background: var(--blue-mid); }
+
+/* Footer: a deeper champagne base */
+:root[data-theme="light"] footer { background: #e6ddcf; color: var(--ivory-2); }
 
 /* Dark islands: the home film and the header while it floats over it */
 :root[data-theme="light"] #hero,
 :root[data-theme="light"]:has(#hero) header.nav:not(.solid) {
   --ink: #1e1c1d; --ink-2: #282526; --ink-3: #322f30;
   --ivory: #f4f4f5; --ivory-2: #cfcdce; --muted: #a8a6a7;
-  --blue-2: #92b6ca; --line: rgba(243, 239, 231, .12);
+  --blue: #4a7690; --blue-mid: #5a879f;
+  --blue-2: #d4bc8f; --line: rgba(243, 239, 231, .12);
   color: var(--ivory);
 }
+:root[data-theme="light"] #hero h1 { color: var(--ivory); }
 :root[data-theme="light"]:has(#hero) header.nav:not(.solid) { background: transparent !important; }
 :root[data-theme="light"]:has(#hero) header.nav:not(.solid) .logo img { filter: none; }
+:root[data-theme="light"]:has(#hero) header.nav:not(.solid) ul a { color: var(--ivory-2); }
 
 /* Surfaces that were hard-coded dark */
-:root[data-theme="light"] .formcard { background: var(--ink-2) !important; }
-:root[data-theme="light"] .band { background: #e7e2d8 !important; }
-:root[data-theme="light"] .photo:not([role="img"]) { background-color: #dcd6ca !important; }
-:root[data-theme="light"] .pcard, :root[data-theme="light"] .cta-card { background: var(--ink-2) !important; }
-:root[data-theme="light"] .pcard:hover, :root[data-theme="light"] .cta-card:hover, :root[data-theme="light"] .card:hover { background: var(--ink-3) !important; }
-:root[data-theme="light"] .mitem.on { background: rgba(30, 28, 29, .05); }
-:root[data-theme="light"] .btn.ghost:not(#hero *) { color: var(--ivory); border-color: rgba(30, 28, 29, .3); }
-:root[data-theme="light"] .btn.ghost:not(#hero *):hover { border-color: var(--ivory); background: rgba(30, 28, 29, .04); }
-:root[data-theme="light"] .tile[aria-pressed="true"] { background: #dbe5ea; }
-:root[data-theme="light"] .chip:hover { border-color: rgba(30, 28, 29, .35); }
-:root[data-theme="light"] .hero-map::after { background: linear-gradient(180deg, transparent 50%, rgba(235, 230, 220, .9)); }
-:root[data-theme="light"] .mstyles, :root[data-theme="light"] .legend { background: rgba(243, 239, 231, .94); }
-:root[data-theme="light"] .leaflet-control-attribution { background: rgba(243, 239, 231, .85) !important; }
-:root[data-theme="light"] .pc-arrow:hover { background: rgba(30, 28, 29, .04); }
+:root[data-theme="light"] .formcard { background: #fbf8f2 !important; }
+:root[data-theme="light"] .band { background: #e9e1d3 !important; }
+:root[data-theme="light"] .photo:not([role="img"]) { background-color: #ddd3c3 !important; }
+:root[data-theme="light"] .pcard, :root[data-theme="light"] .cta-card { background: #fbf8f2 !important; }
+:root[data-theme="light"] .pcard:hover, :root[data-theme="light"] .cta-card:hover, :root[data-theme="light"] .card:hover { background: var(--ink-2) !important; }
+:root[data-theme="light"] .card .inner { background: #fbf8f2 !important; }
+:root[data-theme="light"] .browse a { background: var(--ink); }
+:root[data-theme="light"] .browse a:hover { background: #fbf8f2; }
+:root[data-theme="light"] .mitem.on { background: rgba(34, 30, 27, .05); }
+:root[data-theme="light"] .btn.ghost:not(#hero *) { color: var(--ivory); border-color: rgba(34, 30, 27, .28); }
+:root[data-theme="light"] .btn.ghost:not(#hero *):hover { border-color: var(--ivory); background: rgba(34, 30, 27, .04); }
+:root[data-theme="light"] .tile[aria-pressed="true"] { background: #e4dccb; }
+:root[data-theme="light"] .chip:hover { border-color: rgba(34, 30, 27, .35); }
+:root[data-theme="light"] .hero-map::after { background: linear-gradient(180deg, transparent 50%, rgba(234, 227, 215, .9)); }
+:root[data-theme="light"] .mstyles, :root[data-theme="light"] .legend { background: rgba(243, 238, 230, .95); }
+:root[data-theme="light"] .leaflet-control-attribution { background: rgba(243, 238, 230, .85) !important; }
+:root[data-theme="light"] .pc-arrow:hover { background: rgba(34, 30, 27, .04); }
 /* Badges sit on photos: keep them dark with light text */
 :root[data-theme="light"] .photo .badges span:not(.pick) { color: #f4f4f5; border-color: rgba(243, 239, 231, .2); }
-:root[data-theme="light"] .photo .badges span.pick { background: #92b6ca; border-color: #92b6ca; color: #1e1c1d; }
+:root[data-theme="light"] .photo .badges span.pick { background: #c9a96e; border-color: #c9a96e; color: #221e1b; }
 
 /* Smooth change when the switch is pressed (colours only) */
 body, .band, .mmenu a { transition: background-color .35s, color .35s; }

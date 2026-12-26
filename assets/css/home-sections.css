@@ -37,7 +37,15 @@
 .hs-link { background: none; border: 0; padding: 0; color: var(--blue-2, #8fb3c9); font: inherit; text-decoration: underline; cursor: pointer; }
 .hs-more { margin-top: 12px; }
 
-/* Top areas of North Bangalore */
+/* Latest projects (Dave, 26 Dec 2026): stacked on phones, one horizontal row on laptops */
+@media (max-width: 760px) {
+  .hs-latest { flex-direction: column; overflow: visible; scroll-snap-type: none; margin: 32px 0 0; padding: 0; gap: 16px; }
+  .hs-latest .hs-card { flex: none; max-width: none; width: 100%; }
+  .hs-latest .hs-card:nth-child(n+7) { display: none; }
+}
+@media (min-width: 761px) { .hs-latest { margin-top: 40px; } .hs-latest .hs-card { flex: 0 0 290px; } }
+
+/* Top areas of North Bangalore (used by the properties pages) */
 .hs-areas { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 32px; }
 .hs-area { display: flex; flex-direction: column; gap: 6px; padding: 24px; border-radius: 4px; background: var(--ink-2, #282526); color: var(--ivory, #f3efe7); text-decoration: none; transition: background .2s; }
 .hs-area:hover { background: #2f2c2d; }
@@ -47,8 +55,8 @@
 .hs-area .hs-go { margin-top: 6px; color: var(--blue-2, #8fb3c9); font-weight: 700; font-size: 14px; }
 
 /* Recommended builders */
-.hs-builders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 32px; }
-.hs-builder { display: flex; flex-direction: column; gap: 2px; padding: 16px; border-radius: 4px; background: var(--ink-2, #282526); color: var(--ivory, #f3efe7); text-decoration: none; transition: background .2s; }
+.hs-builders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 40px; }
+.hs-builder { display: flex; flex-direction: column; gap: 2px; padding: 18px; border-radius: 4px; background: var(--ink-2, #282526); color: var(--ivory, #f3efe7); text-decoration: none; transition: background .2s; }
 .hs-builder:hover { background: #2f2c2d; }
 .hs-builder b { font-size: 16px; }
 .hs-builder span { font-size: 13px; color: var(--muted, #9a958c); }
@@ -63,7 +71,7 @@
   .hs-areas { grid-template-columns: 1fr 1fr; }
   .hs-builders { grid-template-columns: repeat(4, 1fr); }
 }
-@media (min-width: 1100px) { .hs-rail { margin: 24px 0 0; padding: 4px 0 18px; scroll-padding: 0; } }
+@media (min-width: 1100px) { .hs-rail { margin: 24px 0 0; padding: 4px 0 18px; scroll-padding: 0; } .hs-latest { margin-top: 40px; } }
 
 /* Enquiry pop-up */
 .enq { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; }
@@ -92,17 +100,23 @@
 @media (min-width: 761px) { .enq { align-items: center; } .enq-box { border-radius: 6px; padding: 32px 30px; } }
 @media (prefers-reduced-motion: reduce) { .enq-box { animation: none; } }
 
-/* Services: primary / resale / rental */
-.svc-kinds { list-style: none; padding: 0; margin: 28px 0 8px; display: grid; gap: 10px; }
-.svc-kinds li { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 4px; background: var(--ink-2, #282526); }
-.svc-kinds b { font-size: 18px; }
-.svc-kinds span { color: var(--ivory-2, #d8d3ca); font-size: 15px; line-height: 1.6; }
-@media (min-width: 761px) { .svc-kinds { grid-template-columns: repeat(3, 1fr); } }
+/* Services: primary / resale / rental as a list (no three boxes in a row) */
+.svc-kinds { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 0; max-width: 1040px; }
+.svc-kinds li { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 26px 0; }
+.svc-kinds b { font-family: var(--display, inherit); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--ivory, #f3efe7); }
+.svc-kinds span { color: var(--ivory-2, #d8d3ca); font-size: 16px; line-height: 1.75; max-width: 560px; }
+@media (min-width: 861px) { .svc-kinds li { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
 
-/* Light view (Rohan's day/night switch) */
-:root[data-theme="light"] .enq-box { background: #f3efe7; }
-:root[data-theme="light"] .hs-area:hover, :root[data-theme="light"] .hs-builder:hover { background: var(--ink-3, #e1dbcf); }
-:root[data-theme="light"] .hs-tag { background: rgba(30,28,29,.07); }
-:root[data-theme="light"] .hs-tag.prem { background: #b8955a; color: #1e1c1d; }
-:root[data-theme="light"] .hs-ph { background-color: #dcd6ca; }
+/* A quiet tone band to separate one section (reviews) */
+.block.tone { background: var(--ink-2, #282526); }
+
+/* Light view */
+:root[data-theme="light"] .enq-box { background: var(--ink, #f3eee6); }
+:root[data-theme="light"] .hs-area:hover, :root[data-theme="light"] .hs-builder:hover { background: var(--ink-3, #ded5c6); }
+:root[data-theme="light"] .hs-tag { background: rgba(34,30,27,.07); color: var(--ivory-2, #4a433d); }
+:root[data-theme="light"] .hs-tag.prem { background: #c9a96e; color: #221e1b; }
+:root[data-theme="light"] .hs-ph { background-color: #ddd3c3; }
+:root[data-theme="light"] .hs-card, :root[data-theme="light"] .hs-builder, :root[data-theme="light"] .hs-mode { background: #fbf8f2; }
+:root[data-theme="light"] .hs-builder:hover { background: var(--ink-2, #eae3d7); }
+:root[data-theme="light"] .block.tone { background: #ece4d6; }
 :root[data-theme="light"] .enq-err { color: #a33b3b; }

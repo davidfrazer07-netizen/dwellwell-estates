@@ -1,12 +1,10 @@
-/* Dwell Well Estates: scroll-driven walk-through film for the hero, plus the project tunnel. No libraries.
-   26 Dec 2026: the film is now built from 6 free-licence 4K photos (Unsplash License): approach, front door,
-   foyer, living room, terrace, and out again at dusk. Each shot gets a slow camera push and they dissolve into
-   each other, so scrolling plays a "walk in, walk out" film. Large screens load 3840px photos (4K), phones 1600px.
-   26 Dec 2026 (fix): the opening shot now owns the intro part of the scroll (while "Welcome home" fades), and
-   shots 2 to 6 share the rest equally with a shorter dissolve, so shot 2 no longer hides behind the intro. */
+/* Dwell Well Estates: scroll-driven walk-through film for the hero. No libraries.
+   26 Dec 2026: the film is built from free-licence 4K photos (Unsplash License). Each shot gets a slow camera push
+   and they dissolve into each other, so scrolling plays a "walk in, walk out" film. Large screens load 3840px photos.
+   26 Dec 2026 (homepage v3, Dave m1798306527289): the Featured projects tunnel is gone from the homepage, so its code
+   is removed here too. */
 (function () {
   "use strict";
-  // fx, fy = where the camera aims (fraction of the photo); z0 -> z1 = zoom over the shot (z1 < z0 pulls back)
   var SHOTS = window.DW_SHOTS || [];
   var N = SHOTS.length;
   var W = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
@@ -33,6 +31,7 @@
   var hero = document.getElementById("hero");
   var screen = document.getElementById("screen");
   var canvas = document.getElementById("film");
+  if (!hero || !screen || !canvas) return;
   var ctx = canvas.getContext("2d");
   var intro = document.getElementById("intro");
   var cue = document.getElementById("cue");
@@ -44,7 +43,6 @@
 
   function src(i) { return SHOTS[i].src + "?fm=jpg&q=80&fit=max&w=" + PX; }
 
-  // Opening shot first, then the rest in order
   var queue = reduce ? [0] : SHOTS.map(function (_, i) { return i; });
   function pump() {
     queue.forEach(function (i) {
@@ -82,7 +80,6 @@
     return true;
   }
 
-  // p (0..1) -> which shot, how far into it, and a dissolve into the next one over the last 25% of each shot.
   // The opening shot owns the intro (p 0..INTRO, while "Welcome home" fades); the other shots share the rest equally.
   var FADE = 0.25, INTRO = 0.22;
   function film(p, idle) {
@@ -94,7 +91,6 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     if (!shot(i, t, 1)) {
-      // This photo is still loading: hold the nearest earlier one instead of jumping back to the first
       ctx.fillStyle = "#1e1c1d"; ctx.fillRect(0, 0, canvas.width, canvas.height);
       for (var j = i - 1; j >= 0; j--) { if (shot(j, 1, 1)) break; }
     }
@@ -114,7 +110,6 @@
     var rx = Math.sin(a * Math.PI) * 1.5, ry = Math.sin(p * Math.PI * 1.5) * 1.2;
     screen.style.transform = "translate(-50%,-50%) translate3d(0,0," + a * 40 + "px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) scale(" + scale + ")";
 
-    // At the very top the camera breathes slowly toward the house, so the opening shot never sits frozen
     var still = 1 - clamp(p / 0.02, 0, 1);
     var idle = still * (0.5 - 0.5 * Math.cos(now / 4000)) * 0.35;
     film(p, idle);
@@ -137,40 +132,7 @@
     bar.style.width = p * 100 + "%";
   }
 
-  /* ---------- Project tunnel ---------- */
-  var tunnel = document.getElementById("tunnel");
-  var cards = [].slice.call(tunnel.querySelectorAll(".card"));
-  var countEl = document.getElementById("count");
-  var DEPTH = 1500;
-
-  function sizeTunnel() { tunnel.style.height = (cards.length * 100 + 40) + "vh"; }
-
-  function tunnelProgress() {
-    var r = tunnel.getBoundingClientRect();
-    var span = tunnel.offsetHeight - window.innerHeight;
-    return span > 0 ? clamp(-r.top / span, 0, 1) : 0;
-  }
-
-  function renderTunnel(q) {
-    var cam = q * (cards.length - 1) * DEPTH;
-    var active = Math.round(q * (cards.length - 1));
-    var narrow = window.innerWidth < 760;
-    cards.forEach(function (card, i) {
-      var d = cam - i * DEPTH;
-      var side = i % 2 ? 1 : -1;
-      var x = narrow ? 0 : side * clamp(-d / DEPTH, 0, 2) * 14;
-      var ry = narrow ? 0 : side * clamp(-d / DEPTH, 0, 2) * -9;
-      var o = d < 0 ? clamp(1 + d / (DEPTH * 2.2), 0, 1) : clamp(1 - (d - 150) / (DEPTH * 0.4), 0, 1);
-      card.style.transform = "translate3d(" + x + "vw,0," + d + "px) rotateY(" + ry + "deg)";
-      card.style.opacity = o;
-      card.style.visibility = o > 0.01 ? "visible" : "hidden";
-      card.style.zIndex = 100 - Math.abs(Math.round(d / 100));
-      card.style.pointerEvents = i === active ? "auto" : "none";
-    });
-    countEl.textContent = ("0" + (active + 1)).slice(-2) + " / " + ("0" + cards.length).slice(-2);
-  }
-
-  /* ---------- Reduced motion: a still hero and a plain list of projects ---------- */
+  /* ---------- Reduced motion: a still hero ---------- */
   if (reduce) {
     document.documentElement.classList.add("still");
     hero.style.height = "100vh";
@@ -178,36 +140,27 @@
     pump();
     screen.style.transform = "translate(-50%,-50%)";
     chapters.forEach(function (el) { el.style.display = "none"; });
-    tunnel.querySelector(".view").style.position = "relative";
-    tunnel.querySelector(".view").style.height = "auto";
-    tunnel.querySelector(".view").style.padding = "160px 0 60px";
-    cards.forEach(function (c) { c.style.cssText = "position:relative;left:auto;top:auto;margin:0 auto 32px;opacity:1;transform:none"; c.firstElementChild.style.transform = "none"; });
-    countEl.style.display = "none";
-    var still = function () { sizeCanvas(); film(0, 0); };
-    images[0] ? still() : setTimeout(function wait() { images[0] ? still() : setTimeout(wait, 200); }, 200);
-    window.addEventListener("resize", still);
+    var stillFrame = function () { sizeCanvas(); film(0, 0); };
+    images[0] ? stillFrame() : setTimeout(function wait() { images[0] ? stillFrame() : setTimeout(wait, 200); }, 200);
+    window.addEventListener("resize", stillFrame);
     return;
   }
 
   /* ---------- Main loop: ease toward the scroll target for a camera-like glide ---------- */
-  var cur = { h: 0, t: 0 };
+  var cur = 0;
   function frame(now) {
-    var th = heroProgress(), tt = tunnelProgress();
-    cur.h += (th - cur.h) * 0.12;
-    cur.t += (tt - cur.t) * 0.1;
-    if (Math.abs(th - cur.h) < 0.0004) cur.h = th;
-    if (Math.abs(tt - cur.t) < 0.0004) cur.t = tt;
-    renderHero(cur.h, now || 0);
-    renderTunnel(cur.t);
+    var th = heroProgress();
+    cur += (th - cur) * 0.12;
+    if (Math.abs(th - cur) < 0.0004) cur = th;
+    renderHero(cur, now || 0);
     requestAnimationFrame(frame);
   }
 
-  window.dwSnap = function () { cur.h = heroProgress(); cur.t = tunnelProgress(); renderHero(cur.h, 0); renderTunnel(cur.t); };
+  window.dwSnap = function () { cur = heroProgress(); renderHero(cur, 0); };
   window.addEventListener("hashchange", function () { setTimeout(window.dwSnap, 50); });
 
   sizeCanvas();
-  sizeTunnel();
-  window.addEventListener("resize", function () { sizeCanvas(); sizeTunnel(); });
+  window.addEventListener("resize", sizeCanvas);
   pump();
   requestAnimationFrame(frame);
 })();

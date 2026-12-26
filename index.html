@@ -34,21 +34,14 @@
 .browse-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; }
 @media (max-width: 960px) { .browse { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .browse { grid-template-columns: 1fr; } .browse a { padding: 26px 22px; } .nav .right { gap: 10px; } }
-
-/* Services (26 Dec 2026, from Dave's services slide): a list in two groups, no cards */
-.svc { display: grid; grid-template-columns: 1fr; gap: 64px; margin-top: 64px; max-width: 1040px; }
-.svc h3 { font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; color: var(--blue-2); margin: 0 0 8px; letter-spacing: 0; text-transform: none; }
-.svc dl { margin: 0; }
-.svc dl div { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 24px 0; }
-.svc dt { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.15; color: var(--ivory); }
-.svc dd { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 560px; }
 .svc-cta { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 48px; }
-@media (min-width: 861px) { .svc dl div { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
-@media (max-width: 520px) { .svc dt { font-size: 26px; } .svc { gap: 48px; margin-top: 48px; } }
+/* Homes across North Bengaluru and Latest projects read as one part of the page */
+#find { padding-bottom: clamp(48px, 6vw, 80px) !important; }
+#latest { padding-top: clamp(48px, 6vw, 80px) !important; }
 </style>
-<link rel="stylesheet" href="assets/css/home-sections.css?v=202612261440">
+<link rel="stylesheet" href="assets/css/home-sections.css?v=202612261900">
 <link rel="stylesheet" href="assets/css/menu.css?v=202612261445">
-<link rel="stylesheet" href="assets/css/plain.css?v=202612261445">
+<link rel="stylesheet" href="assets/css/plain.css?v=202612261900">
 </head>
 <body data-wa="919148502930">
 
@@ -63,7 +56,7 @@
       <li><a href="properties/#/map">Map search</a></li>
       <li><a href="#services">Services</a></li>
       <li><a href="about/">About us</a></li>
-      <li><a href="#contact">Contact</a></li>
+      <li><a href="about/#contact">Contact</a></li>
     </ul>
     <div class="right">
       <a class="btn" href="visit/">Book a site visit</a>
@@ -72,7 +65,7 @@
 </header>
 
 <main>
-  <!-- Hero: scrolling walks the camera into a luxury home and back out at dusk (4K photo film) -->
+  <!-- 1. Hero: scrolling walks the camera into a luxury home and back out at dusk (4K photo film) -->
   <section class="hero" id="hero" aria-label="Welcome home">
     <div class="stage" id="stage">
       <div class="screen" id="screen">
@@ -91,7 +84,7 @@
       <div class="chapter final" data-at="0.90">
         <span>Buy · Sell · Rent</span>
         <strong>Delivering homes,<br><em class="accent">since half a decade.</em></strong>
-        <div class="cta"><a class="btn" href="properties/">See all properties</a><a class="btn ghost" href="#projects">Featured projects</a></div>
+        <div class="cta"><a class="btn" href="properties/">See all properties</a></div>
       </div>
       <div class="scrollcue" id="cue">Scroll<i></i></div>
       <div class="loader" id="loader">Loading 0%</div>
@@ -100,94 +93,7 @@
     </div>
   </section>
 
-  <!-- Projects: each one flies toward the camera as you scroll -->
-  <!-- Section 1: find a home. Buy / Rent, New launch, Top locations, Luxury, Map search (home-sections.js) -->
-  <section class="block" id="find">
-    <div class="wrap">
-      <div class="reveal">
-        <h2>Homes across <em class="accent">North Bengaluru.</em></h2>
-      </div>
-      <div id="hs-find"></div>
-    </div>
-  </section>
-
-  <section class="showcase" id="projects" aria-label="Featured projects">
-    <div class="tunnel" id="tunnel">
-      <div class="view">
-        <div class="head"><div class="wrap"><p class="eyebrow">Featured projects</p></div></div>
-
-        <article class="card"><div class="inner">
-          <p class="loc">Yelahanka · North Bengaluru</p>
-          <h3>DivyaSree The Quiet Side</h3>
-          <p class="by">Premium residences where luxury meets tranquillity</p>
-          <div class="tags"><span>3 BHK apartments</span><span>Spacious family homes</span><span>Growth-corridor connectivity</span></div>
-          <a class="btn" href="visit/?project=DivyaSree%20The%20Quiet%20Side">Book a site visit</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">KIADB Aerospace Park · Bagalur</p>
-          <h3>Nikoo Homes 9, Bhartiya Garden Hill</h3>
-          <p class="by">By Bhartiya Urban</p>
-          <dl class="facts"><div><dt>Homes</dt><dd>1 BHK to 3 BHK loft</dd></div><div><dt>Land</dt><dd>13.5 acres</dd></div><div><dt>From</dt><dd>₹88 lakh*</dd></div></dl>
-          <a class="btn" href="visit/?project=Nikoo%20Homes%209">Get the price sheet</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">IVC Road · Devanahalli</p>
-          <h3>Sobha Oakshire</h3>
-          <p class="by">A ready-to-move luxury villa</p>
-          <dl class="facts"><div><dt>Villa</dt><dd>4 BHK + servant room</dd></div><div><dt>Size</dt><dd>3,442 sq ft</dd></div><div><dt>Facing</dt><dd>East, 100% Vastu</dd></div></dl>
-          <a class="btn" href="visit/?project=Sobha%20Oakshire">Book a site visit</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">Off IVC Road · Devanahalli</p>
-          <h3>Bulwark Highgrove</h3>
-          <p class="by">32+ acres of master-planned plotted development</p>
-          <dl class="facts"><div><dt>Plot sizes</dt><dd>1,200 · 1,500 · 2,400 sq ft</dd></div><div><dt>Phase 1</dt><dd>Limited plots left*</dd></div><div><dt>Phase 3</dt><dd>Villas, upcoming</dd></div></dl>
-          <div class="tags"><span>Near the airport</span><span>STRR</span><span>Stonehill &amp; Harrow schools</span><span>Amity University</span></div>
-          <a class="btn" href="visit/?project=Bulwark%20Highgrove">See the master plan</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">KIADB Tech Park Phase 2 · North Bengaluru</p>
-          <h3>Prestige Park Lane</h3>
-          <p class="by">Very few units left</p>
-          <dl class="facts"><div><dt>Homes</dt><dd>1 BHK &amp; 3 BHK</dd></div><div><dt>Access</dt><dd>STRR connectivity</dd></div></dl>
-          <a class="btn" href="visit/?project=Prestige%20Park%20Lane">Check availability</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">Bengaluru · Buy or rent</p>
-          <h3>Karle Vario</h3>
-          <p class="by">3 acres · 400 premium homes · 2 towers of 4B + G + 34 floors</p>
-          <dl class="facts"><div><dt>2 BHK · 1,168 sq ft</dt><dd>Rent ₹50,000/mo · Buy ₹1.75 Cr</dd></div><div><dt>3 BHK · 1,640 sq ft</dt><dd>Rent ₹65,000/mo · Buy ₹2.30 Cr</dd></div></dl>
-          <a class="btn" href="visit/?project=Karle%20Vario">Book a site visit</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">Thanisandra · near Manyata Tech Park</p>
-          <h3>Purva Atmosphere</h3>
-          <p class="by">2, 3 &amp; 4 BHK homes with a signature Sky Club</p>
-          <dl class="facts"><div><dt>3 BHK · 1,689 sq ft</dt><dd>Rent from ₹70,000/mo</dd></div><div><dt>3 BHK resale</dt><dd>From ₹2.40 Cr</dd></div></dl>
-          <div class="tags"><span>Hebbal</span><span>Airport Road</span><span>Rentals &amp; resale</span></div>
-          <a class="btn" href="visit/?project=Purva%20Atmosphere">See rentals and resale</a>
-        </div></article>
-
-        <article class="card"><div class="inner">
-          <p class="loc">Yelahanka · Pre-launch</p>
-          <h3>Embassy Group township</h3>
-          <p class="by">A 200-acre integrated township: 100 acres of tech park, 100 acres of homes</p>
-          <div class="tags"><span>Luxury apartments</span><span>Premium villas</span><span>EOI now open</span></div>
-          <a class="btn" href="visit/?project=Embassy%20Yelahanka%20pre-launch">Register your EOI</a>
-        </div></article>
-
-        <p class="count" id="count">01 / 08</p>
-      </div>
-    </div>
-  </section>
-
-  <!-- Browse: the way into the full listing (apartments, villas, plots, pre-launch, map) -->
+  <!-- 2. Apartments, plots, villas and townships -->
   <section class="block" id="browse">
     <div class="wrap">
       <div class="reveal">
@@ -206,13 +112,13 @@
     </div>
   </section>
 
-  <!-- Section 3: top areas of North Bangalore -->
-  <section class="block" id="areas">
+  <!-- 3. Homes across North Bengaluru, then Latest projects (a row on laptops, a stack on phones) -->
+  <section class="block" id="find">
     <div class="wrap">
       <div class="reveal">
-        <h2>Top areas of <em class="accent">North Bangalore.</em></h2>
+        <h2>Homes across <em class="accent">North Bengaluru.</em></h2>
       </div>
-      <div id="hs-areas"></div>
+      <div id="hs-find"></div>
     </div>
   </section>
 
@@ -222,61 +128,12 @@
         <h2>Latest <em class="accent">projects.</em></h2>
         <p class="lede" style="margin-top:20px">New launches and pre-launch offers we are showing now.</p>
       </div>
-      <div id="hs-latest"></div>
+      <div id="hs-latest" class="hs-rail hs-latest" tabindex="0" aria-label="Latest projects"></div>
     </div>
   </section>
 
-  <!-- Services: the full residential service stack (from Dave's services slide, 26 Dec 2026) -->
-  <section class="block" id="services">
-    <div class="wrap">
-      <div class="reveal">
-        <h2>A complete residential <em class="accent">property service.</em></h2>
-        <p class="lede" style="margin-top:20px">Primary sales, resale and rentals. From the first shortlist to the keys, and long after you move in.</p>
-        <ul class="svc-kinds">
-          <li><b>Primary</b><span>New launches and under-construction homes, direct from the builder at launch prices.</span></li>
-          <li><b>Resale</b><span>Ready homes from owners, with title checks, valuation and loan transfer support.</span></li>
-          <li><b>Rental</b><span>Verified flats and villas for tenants, and tenant matching for owners.</span></li>
-        </ul>
-      </div>
-      <div class="svc">
-        <div class="reveal">
-          <h3>Finding and closing</h3>
-          <dl>
-            <div><dt>Property discovery</dt><dd>Requirement mapping, shortlists, and project and property comparisons.</dd></div>
-            <div><dt>Site visits and negotiation</dt><dd>Professional site visits, buyer and seller coordination, and offer negotiation.</dd></div>
-            <div><dt>Transaction support</dt><dd>Payment schedule coordination, documentation, legal and registration support.</dd></div>
-            <div><dt>Rental services</dt><dd>Tenant and owner matching, rental terms, property preparation and handover.</dd></div>
-          </dl>
-        </div>
-        <div class="reveal">
-          <h3>Moving in and after</h3>
-          <dl>
-            <div><dt>Move-in readiness</dt><dd>Interiors, painting, deep cleaning, and electrical and plumbing coordination.</dd></div>
-            <div><dt>Post-transaction care</dt><dd>Property management, rental assistance and future resale support.</dd></div>
-          </dl>
-        </div>
-      </div>
-      <div class="svc-cta reveal">
-        <a class="btn" href="visit/">Book a free site visit</a>
-        <a class="btn ghost" data-wa-link href="#">Ask about a service</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="about">
-    <div class="wrap split">
-      <div class="reveal">
-        <p class="eyebrow">About us</p>
-        <h2>In the era of home delivery, we’ve been <em class="accent">delivering homes.</em></h2>
-      </div>
-      <div class="reveal">
-        <p class="lede">Dwell Well Estate Pvt Ltd is a North Bengaluru real estate partner. We help families and investors buy, sell and rent homes, villas and plots, from Yelahanka and Thanisandra to Devanahalli and the airport corridor.</p>
-        <p style="margin-top:28px"><a class="btn ghost" href="about/#directors">Meet our directors</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="block" id="reviews">
+  <!-- 4. Google reviews -->
+  <section class="block tone" id="reviews">
     <div class="wrap">
       <div class="reveal">
         <p class="eyebrow">Rated 5.0 on Google</p>
@@ -294,29 +151,32 @@
     </div>
   </section>
 
+  <!-- 5. Recommended builders -->
   <section class="block" id="builders">
     <div class="wrap">
       <div class="reveal">
         <h2>Recommended <em class="accent">builders.</em></h2>
         <p class="lede" style="margin-top:20px">Developers whose projects we sell most. Tap one to see their homes.</p>
       </div>
-      <div id="hs-builders"></div>
+      <div id="hs-builders" class="hs-builders"></div>
     </div>
   </section>
 
-  <section class="block" id="contact">
+  <!-- 6. Services: primary, resale, rental (full service list lives on About us) -->
+  <section class="block" id="services">
     <div class="wrap">
       <div class="reveal">
-        <p class="eyebrow">Visit or call</p>
-        <h2>Let’s find your next address.</h2>
-        <p class="lede" style="margin-top:20px">Tell us what you’re looking for and we’ll set up a free site visit.</p>
-        <p style="margin-top:28px; display:flex; gap:12px; flex-wrap:wrap"><a class="btn" href="visit/">Book a site visit</a><a class="btn ghost" data-wa-link href="#">WhatsApp us</a></p>
+        <h2>Primary, resale <em class="accent">and rental.</em></h2>
       </div>
-      <dl class="contact reveal">
-        <div><dt>Office</dt><dd>1st floor, 950, 23rd Cross Rd, MCECHS Layout, Dr. Shivaram Karanth Nagar, Sampigehalli, Bengaluru 560064<br><a class="small" href="https://www.google.com/maps/search/?api=1&amp;query=DwellWell+Estate+Sampigehalli+Bengaluru" target="_blank" rel="noopener">Get directions</a></dd></div>
-        <div><dt>Call / WhatsApp</dt><dd><a data-tel-link href="#">+91 91485 02930</a></dd></div>
-        <div><dt>Instagram</dt><dd>Dwell Well Estates</dd></div>
-      </dl>
+      <ul class="svc-kinds reveal">
+        <li><b>Primary</b><span>New launches and under-construction homes, direct from the builder at launch prices.</span></li>
+        <li><b>Resale</b><span>Ready homes from owners, with title checks, valuation and loan transfer support.</span></li>
+        <li><b>Rental</b><span>Verified flats and villas for tenants, and tenant matching for owners.</span></li>
+      </ul>
+      <div class="svc-cta reveal">
+        <a class="btn" href="visit/">Book a free site visit</a>
+        <a class="btn ghost" href="about/#services">All our services</a>
+      </div>
     </div>
   </section>
 </main>
@@ -325,6 +185,7 @@
   <div class="wrap">
     <img class="lockup" src="assets/brand/logo-lockup.png" alt="DwellWell, Welcome Home" width="105" height="72">
     <span><a href="properties/">Properties</a> · <a href="properties/#/map">Map search</a> · <a href="#services">Services</a> · <a href="about/">About us</a> · <a href="visit/">Book a site visit</a></span>
+    <span>Sampigehalli, Bengaluru 560064 · <a data-tel-link href="#">+91 91485 02930</a> · <a href="https://www.google.com/maps/search/?api=1&amp;query=DwellWell+Estate+Sampigehalli+Bengaluru" target="_blank" rel="noopener">Get directions</a></span>
     <span>© Dwell Well Estate Pvt Ltd · Your trusted real estate partner</span>
     <span class="legal-links"><a href="privacy/">Privacy policy</a> · <a href="terms/">Terms of use</a></span>
     <span>*Prices, availability and phase details are indicative and subject to change. Please verify RERA registration and approvals before booking.</span>
@@ -336,11 +197,11 @@
 <script src="assets/js/contact.js?v=202612150335"></script>
 <script src="assets/js/shots.js?v=202612260440"></script>
 <script src="assets/js/depth.js?v=202612260520"></script>
-<script src="assets/js/hero.js?v=202612260440"></script>
+<script src="assets/js/hero.js?v=202612261900"></script>
 <script src="assets/js/micro.js?v=202612242215"></script>
 <script src="assets/js/micro-init.js?v=202612260500"></script>
 <script src="properties/data.js?v=202612261440"></script>
 <script src="assets/js/home-sections.js?v=202612261440"></script>
-<script src="assets/js/menu.js?v=202612261445"></script>
+<script src="assets/js/menu.js?v=202612261900"></script>
 </body>
 </html>

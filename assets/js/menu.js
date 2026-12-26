@@ -1,12 +1,12 @@
 /* Shared site menu (26 Dec 2026): builds the phone dropdown from the page's own nav links.
    Light/dark switch (26 Dec 2026, Dave approved u1798274886368): a round button in the header on every page,
-   choice saved in localStorage ("dw-theme"). Dark stays the default. */
+   choice saved in localStorage ("dw-theme"). Dark stays the default. Light view v2 (linen) 26 Dec 2026. */
 (function () {
   var root = document.documentElement, KEY = "dw-theme";
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
   function apply(t) {
     if (t === "light") root.setAttribute("data-theme", "light"); else root.removeAttribute("data-theme");
-    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f3efe7" : "#1e1c1d");
+    var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", t === "light" ? "#f3eee6" : "#1e1c1d");
   }
   apply(saved());
 
