@@ -30,7 +30,7 @@
 .scard .cardimg { position: relative; display: block; width: 100%; aspect-ratio: 1044 / 1507; border-radius: 4px; overflow: hidden; background: #1c1b1b; }
 .scard .cardimg img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .scard .cardimg::after { content: ""; position: absolute; inset: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(10, 10, 10, var(--dim, 0)); pointer-events: none; }
-.s-act { display: flex; gap: 8px; min-height: 48px; padding: 10px 0 12px; }
+.s-act { box-sizing: content-box; display: flex; gap: 8px; min-height: 48px; padding: 10px 0 12px; }
 .pc-btn { flex: 1; text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 13px 8px; border-radius: 4px; background: var(--blue); color: #fff; white-space: nowrap; transition: opacity .2s; }
 .pc-btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
 .pc-btn:hover { opacity: .88; }
@@ -263,7 +263,7 @@ if(cur!==now){now=cur;names.forEach(function(b,i){b.setAttribute('aria-current',
 function ask(){if(!raf)raf=requestAnimationFrame(draw);}
 addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
 names.forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.go,c=cards[i],gap=cards.length>1?parseFloat(getComputedStyle(cards[0]).marginBottom):0;
-scrollTo({top:st.getBoundingClientRect().top+scrollY+i*(c.offsetHeight+gap)-topOf(c)+2,behavior:still?'auto':'smooth'});});});})();
+scrollTo({top:st.getBoundingClientRect().top+scrollY+i*(cards[0].offsetHeight+gap)-topOf(c)+2,behavior:still?'auto':'smooth'});});});})();
 </script>
 <script src="../assets/js/menu.js?v=202612270014" defer></script>
 </body>
