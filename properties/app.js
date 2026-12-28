@@ -89,8 +89,8 @@
     try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (e) { prompt("Copy this link", url); }
   }
   // Wikimedia only serves standard thumbnail widths (500, 960, 1280, 1920…)
-  const img = (path, sizes, eager) => `<img src="${commons(path, 960)}" srcset="${commons(path, 500)} 500w, ${commons(path, 960)} 960w, ${commons(path, 1920)} 1920w" sizes="${sizes}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
-  const photo = (p, i = 0, sizes = "(max-width: 700px) 100vw, 33vw", opts = {}) => `
+  const img = (path, sizes, eager) => `<img src="${commons(path, 960)}" srcset="${[250, 330, 500, 960, 1280, 1920].map(w => `${commons(path, w)} ${w}w`).join(", ")}" sizes="${sizes}" alt="" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  const photo = (p, i = 0, sizes = "(max-width: 700px) 300px, 33vw", opts = {}) => `
     <div class="photo has-img">${img(p.photos[i], sizes, opts.eager)}
       ${opts.badges === false ? "" : `<div class="badges">${p.own ? `<span class="pick">DwellWell pick</span>` : ""}${p.badges.filter(b => b !== "DwellWell pick").map(b => `<span>${esc(b)}</span>`).join("")}</div>`}
       ${opts.note === false ? "" : `<span class="note">Sample photo</span>`}
@@ -258,7 +258,7 @@
           <div class="pc-nav"><button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button></div></div>
         <div class="pc-rail" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
           ${DIRECTORS.map(d => `<article class="pcard">
-            <div class="pc-top"><div class="photo" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.jpeg');background-size:${d.psize};background-position:${d.pos}"></div>
+            <div class="pc-top"><div class="photo" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.webp');background-size:${d.psize};background-position:${d.pos}"></div>
               <div><h3>${esc(d.name)}</h3><p class="title">${esc(d.title)}</p></div></div>
             <p class="role">${esc(d.role)}</p>
             <p class="bio">${esc(d.bio)}</p>
@@ -458,7 +458,7 @@
       document.getElementById("mcount").textContent = `${list.length} project${list.length === 1 ? "" : "s"}`;
       document.getElementById("mitems").innerHTML = (list.length ? list.map(p => `
         <a class="mitem" href="#/p/${p.slug}" data-slug="${p.slug}">
-          <div class="mimg">${img(p.photos[0], "(max-width: 860px) 100vw, 120px")}</div>
+          <div class="mimg">${img(p.photos[0], "(max-width: 860px) 300px, 104px")}</div>
           <div><small>${esc(p.locality)} · ${esc(p.type)}</small><b>${esc(p.name)}</b><span class="by">${esc(p.builder)}</span><span class="pr">${esc(p.priceLabel)}</span></div>
           ${p.own ? `<em>Pick</em>` : ""}
         </a>`).join("") : `<div class="empty">No project matches. Clear a filter or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`)
