@@ -16,33 +16,7 @@
 <link rel="stylesheet" href="../assets/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="../assets/css/site.css?v=202612270014">
 <link rel="stylesheet" href="../assets/css/micro.css?v=202612270014">
-<style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}
-/* Team cards: Dave's own designs, piling up on each other as you scroll (27 Dec 2026). No library: position sticky + a little JS. */
-.st-side h2 { margin: 0; }
-.st-names { display: none; }
-.st { --peek: 6px; --top: 72px; --w: min(86vw, 380px, calc((100svh - var(--top) - 7 * var(--peek) - 84px) * .6928)); margin: 48px auto 0; width: var(--w); }
-.st::after { content: ""; display: block; height: 24vh; }   /* the finished pile rests a moment before moving on */
-.scard { position: sticky; top: calc(var(--top) + var(--i) * var(--peek)); margin-bottom: 26vh; }
-.scard:last-child { margin-bottom: 0; }
-.scard-in { background: var(--ink); border-radius: 4px; transform-origin: 50% 0; will-change: transform; }
-.scard .cardimg { position: relative; display: block; width: 100%; aspect-ratio: 1044 / 1507; border-radius: 4px; overflow: hidden; background: #1c1b1b; }
-.scard .cardimg img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.scard .cardimg::after { content: ""; position: absolute; inset: 0; border-radius: 4px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(10, 10, 10, var(--dim, 0)); pointer-events: none; }
-.s-act { box-sizing: content-box; display: flex; gap: 8px; min-height: 48px; padding: 10px 0 12px; }
-.pc-btn { flex: 1; text-align: center; font-size: 14px; font-weight: 700; text-decoration: none; padding: 13px 8px; border-radius: 4px; background: var(--blue); color: #fff; white-space: nowrap; transition: opacity .2s; }
-.pc-btn.ghost { background: transparent; color: var(--ivory); border: 1px solid var(--line); }
-.pc-btn:hover { opacity: .88; }
-@media (min-width: 900px) {
-  .st-wrap { display: grid; grid-template-columns: 1fr minmax(0, 420px); gap: 80px; align-items: start; }
-  .st { --top: 92px; --peek: 9px; margin: 0; justify-self: end; }
-  .st-side { position: sticky; top: 130px; }
-  .st-names { display: block; list-style: none; margin: 44px 0 0; padding: 0; max-width: 460px; }
-  .st-names button { width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; text-align: left; background: none; border: 0; padding: 10px 0; cursor: pointer; font: inherit; color: var(--muted); transition: color .25s; }
-  .st-names b { font-weight: 600; }
-  .st-names span { font-size: 14px; }
-  .st-names button:hover, .st-names button[aria-current="true"] { color: var(--ivory); }
-}
-</style>
+<style>:root{--mi-accent:var(--blue);--mi-ink:#fff;--mi-track:rgba(243,239,231,.2)} .seg[data-mi-pill] input:checked + label{background:transparent} .tabs a.on{color:var(--ivory)} .tabs[data-mi-pill] .mi-pill{background:var(--blue-2,var(--blue))}</style>
 <style>
 /* About us page (added 25 Dec 2026) */
 .nav ul a.on { color: var(--ivory); }
@@ -69,7 +43,9 @@
 .svc dd { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.75; max-width: 560px; }
 @media (min-width: 861px) { .svc dl div { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
 @media (max-width: 520px) { .svc dt { font-size: 26px; } .svc { gap: 48px; margin-top: 48px; } }
+#team { scroll-margin-top: 90px; }
 </style>
+<link rel="stylesheet" href="../assets/css/people-builders.css?v=202612281600">
 <link rel="stylesheet" href="../assets/css/menu.css?v=202612270014">
 <link rel="stylesheet" href="../assets/css/plain.css?v=202612270036">
 </head>
@@ -152,55 +128,13 @@
     </div>
   </section>
 
+  <!-- The people behind every home: Dave's team cards side by side (28 Dec 2026) -->
   <section class="block" id="directors">
-    <div class="wrap st-wrap">
-      <div class="st-side">
+    <div class="wrap">
+      <div class="reveal">
         <h2>The people behind <em class="accent">every home.</em></h2>
-        <ol class="st-names">
-          <li><button type="button" data-go="0"><b>Shaik Salman</b><span>Managing Director</span></button></li>
-          <li><button type="button" data-go="1"><b>Abdul Azeem</b><span>Managing Director</span></button></li>
-          <li><button type="button" data-go="2"><b>Abu Talha</b><span>Managing Director</span></button></li>
-          <li><button type="button" data-go="3"><b>Jathan Antony</b><span>Business Development Manager</span></button></li>
-          <li><button type="button" data-go="4"><b>Abdul Hafeez</b><span>Sales Head</span></button></li>
-          <li><button type="button" data-go="5"><b>Shaik Sufiyan</b><span>Sales Head</span></button></li>
-          <li><button type="button" data-go="6"><b>Shaik Sayeed</b><span>Operations Head</span></button></li>
-          <li><button type="button" data-go="7"><b>Mohammed Anas</b><span>Backend Team</span></button></li>
-        </ol>
       </div>
-      <div class="st" id="team">
-        <article class="scard" style="--i:0" aria-label="Shaik Salman"><div class="scard-in">
-          <div class="cardimg"><img src="cards/shaik-salman.webp" width="1044" height="1507" loading="lazy" alt="Shaik Salman, Managing Director, Client Relations and Investor Relations. 96635 05055"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+919663505055">Call 96635 05055</a><a class="pc-btn ghost" href="https://wa.me/919663505055" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:1" aria-label="Abdul Azeem"><div class="scard-in">
-          <div class="cardimg"><img src="cards/abdul-azeem.webp" width="1044" height="1507" loading="lazy" alt="Abdul Azeem, Managing Director, Sourcing and Portfolio Acquisition. 91485 02930"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+919148502930">Call 91485 02930</a><a class="pc-btn ghost" href="https://wa.me/919148502930" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:2" aria-label="Abu Talha"><div class="scard-in">
-          <div class="cardimg"><img src="cards/abu-talha.webp" width="1044" height="1507" loading="lazy" alt="Abu Talha, Managing Director, Business Strategy and Deal Structuring. 91485 12930"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+919148512930">Call 91485 12930</a><a class="pc-btn ghost" href="https://wa.me/919148512930" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:3" aria-label="Jathan Antony"><div class="scard-in">
-          <div class="cardimg"><img src="cards/jathan-antony.webp" width="1044" height="1507" loading="lazy" alt="Jathan Antony, Business Development Manager, 10+ years in sales. 89042 80680"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+918904280680">Call 89042 80680</a><a class="pc-btn ghost" href="https://wa.me/918904280680" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:4" aria-label="Abdul Hafeez"><div class="scard-in">
-          <div class="cardimg"><img src="cards/abdul-hafeez.webp" width="1044" height="1507" loading="lazy" alt="Abdul Hafeez, Sales Head, 3+ years experience. 91480 13339"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+919148013339">Call 91480 13339</a><a class="pc-btn ghost" href="https://wa.me/919148013339" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:5" aria-label="Shaik Sufiyan"><div class="scard-in">
-          <div class="cardimg"><img src="cards/shaik-sufiyan.webp" width="1044" height="1507" loading="lazy" alt="Shaik Sufiyan, Sales Head, 3+ years in real estate sales. 80951 32500"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+918095132500">Call 80951 32500</a><a class="pc-btn ghost" href="https://wa.me/918095132500" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:6" aria-label="Shaik Sayeed"><div class="scard-in">
-          <div class="cardimg"><img src="cards/shaik-sayeed.webp" width="1044" height="1507" loading="lazy" alt="Shaik Sayeed, Operations Head, 4+ years in real estate. 74060 70618"></div>
-          <div class="s-act"><a class="pc-btn" href="tel:+917406070618">Call 74060 70618</a><a class="pc-btn ghost" href="https://wa.me/917406070618" target="_blank" rel="noopener">WhatsApp</a></div>
-        </div></article>
-        <article class="scard" style="--i:7" aria-label="Mohammed Anas"><div class="scard-in">
-          <div class="cardimg"><img src="cards/mohammed-anas.webp" width="1044" height="1507" loading="lazy" alt="Mohammed Anas, Backend Team, 4+ years in customer support"></div>
-          <div class="s-act"></div>
-        </div></article>
-      </div>
+      <div id="team" data-team data-root="../"></div>
     </div>
   </section>
 
@@ -247,22 +181,7 @@
 </script>
 <script src="../assets/js/micro.js?v=202612270014" defer></script>
 <script src="../assets/js/micro-init.js?v=202612270014" defer></script>
-<script>
-// Team cards stack: each new card slides over the last; the ones underneath shrink and dim a little.
-(function(){var st=document.getElementById('team');if(!st)return;
-var cards=[].slice.call(st.querySelectorAll('.scard')),inner=cards.map(function(c){return c.firstElementChild;}),dims=cards.map(function(c){return c.querySelector('.cardimg');}),
-names=[].slice.call(document.querySelectorAll('.st-names button')),still=matchMedia('(prefers-reduced-motion: reduce)').matches,raf=0,now=-1;
-function topOf(c){return parseFloat(getComputedStyle(c).top)||0;}
-function draw(){raf=0;var box=st.getBoundingClientRect();if(box.bottom<-200||box.top>innerHeight+200)return;
-var h=cards[0].offsetHeight,cover=cards.map(function(c,i){return i?Math.min(1,Math.max(0,1-(c.getBoundingClientRect().top-topOf(c))/h)):1;}),cur=0;
-cards.forEach(function(c,i){var d=0;for(var k=i+1;k<cards.length;k++)d+=cover[k];if(cover[i]>.5)cur=i;
-if(!still)inner[i].style.transform=d?'scale('+(1-Math.min(d,4)*.03).toFixed(4)+')':'';dims[i].style.setProperty('--dim',(Math.min(d,2)*.28).toFixed(3));});
-if(cur!==now){now=cur;names.forEach(function(b,i){b.setAttribute('aria-current',i===cur?'true':'false');});}}
-function ask(){if(!raf)raf=requestAnimationFrame(draw);}
-addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);draw();
-names.forEach(function(b){b.addEventListener('click',function(){var i=+b.dataset.go,c=cards[i],gap=cards.length>1?parseFloat(getComputedStyle(cards[0]).marginBottom):0;
-scrollTo({top:st.getBoundingClientRect().top+scrollY+i*(cards[0].offsetHeight+gap)-topOf(c)+2,behavior:still?'auto':'smooth'});});});})();
-</script>
+<script src="../assets/js/team.js?v=202612281600" defer></script>
 <script src="../assets/js/menu.js?v=202612270014" defer></script>
 </body>
 </html>

@@ -1,0 +1,66 @@
+/* DwellWell (Dave, 28 Dec 2026): team cards side by side, builder tie-up logos on a rotating strip,
+   aerial photos behind the area names. Follows ui/WEB-RULES.md: 4px corners, no shadows, no arrow characters,
+   colour change only on hover. Works on Home, About us and Properties (dark and light view). */
+
+/* ---------- The people behind every home ---------- */
+.tm { margin-top: 40px; }
+.tm-rail { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+  padding: 2px 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tm-rail::-webkit-scrollbar { display: none; }
+.tm-rail:focus-visible { outline: 2px solid var(--blue-2, #92b6ca); outline-offset: 4px; }
+.tm-card { flex: 0 0 74vw; max-width: 300px; scroll-snap-align: start; display: flex; flex-direction: column; }
+.tm-img { position: relative; aspect-ratio: 1044 / 1507; border-radius: 4px; overflow: hidden; background: #1c1b1b; }
+.tm-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tm-act { display: flex; gap: 8px; min-height: 46px; padding-top: 10px; }
+.tm-btn { flex: 1; text-align: center; font: 700 14px var(--sans, inherit); text-decoration: none; padding: 12px 6px; border-radius: 4px;
+  background: var(--blue, #4a7690); color: #fff; border: 1px solid var(--blue, #4a7690); white-space: nowrap; transition: opacity .2s, background .2s; }
+.tm-btn.ghost { background: transparent; color: var(--ivory, #f4f4f5); border-color: var(--line, rgba(243,239,231,.16)); }
+.tm-btn:hover { opacity: .86; }
+.tm-nav { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+.tm-go { font: 700 14px var(--sans, inherit); color: var(--ivory, #f4f4f5); background: transparent; border: 1px solid var(--line, rgba(243,239,231,.2));
+  border-radius: 4px; padding: 10px 18px; cursor: pointer; transition: border-color .2s, opacity .2s; }
+.tm-go:hover { border-color: var(--ivory, #f4f4f5); }
+.tm-go:disabled { opacity: .35; cursor: default; border-color: var(--line, rgba(243,239,231,.2)); }
+.tm-count { font-size: 14px; color: var(--muted, #a8a6a7); min-width: 74px; text-align: center; }
+@media (min-width: 761px) {
+  .tm-card { flex: 0 0 calc((100% - 2 * 20px) / 3); max-width: none; }
+  .tm-rail { gap: 20px; }
+}
+@media (min-width: 1100px) { .tm-card { flex-basis: calc((100% - 3 * 20px) / 4); } }
+@media (max-width: 760px) { .tm-nav { display: none; } .tm-rail { margin: 0 -20px; padding: 2px 20px 14px; scroll-padding: 0 20px; } }
+
+/* ---------- Builder tie-ups: logos in one colour, rotating ---------- */
+.bl { position: relative; overflow: hidden; margin-top: 40px; padding: 8px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); }
+.bl-track { display: flex; width: max-content; animation: bl-run var(--bl-time, 70s) linear infinite; }
+.bl-row + .bl-row { margin-top: 18px; }
+.bl-row.rev .bl-track { animation-direction: reverse; }
+.bl:hover .bl-track, .bl:focus-within .bl-track { animation-play-state: paused; }
+@keyframes bl-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.bl-item { flex: none; display: flex; align-items: center; justify-content: center; height: 72px; padding: 0 34px; text-decoration: none; color: var(--ivory, #f4f4f5); }
+.bl-item img { display: block; max-height: 42px; max-width: 150px; width: auto; height: auto; object-fit: contain;
+  filter: grayscale(1) brightness(0) invert(1); opacity: .7; transition: opacity .25s; }
+.bl-item.tall img { max-height: 58px; }
+.bl-word { font-family: var(--display, var(--serif, Georgia, serif)); font-size: 30px; line-height: 1; white-space: nowrap; opacity: .7; transition: opacity .25s; letter-spacing: .2px; }
+.bl-item:hover img, .bl-item:hover .bl-word, .bl-item:focus-visible img, .bl-item:focus-visible .bl-word { opacity: 1; }
+.bl-note { margin: 18px 0 0; font-size: 14px; color: var(--muted, #a8a6a7); }
+:root[data-theme="light"] .bl-item img { filter: grayscale(1) brightness(0); opacity: .72; }
+:root[data-theme="light"] .bl-item { color: #221e1b; }
+@media (max-width: 760px) { .bl-item { padding: 0 24px; height: 60px; } .bl-item img { max-height: 34px; max-width: 120px; } .bl-word { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) {
+  .bl { -webkit-mask-image: none; mask-image: none; overflow-x: auto; }
+  .bl-track { animation: none; }
+  .bl-track [aria-hidden="true"] { display: none; }
+}
+
+/* ---------- Where Bengaluru is growing: aerial photo behind each area name ---------- */
+.areas .area.aerial { min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; border: 0;
+  background-color: #2a2e30; background-size: cover; background-position: center; isolation: isolate; color: #f4f4f5; }
+.areas .area.aerial::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(180deg, rgba(20, 19, 19, .08) 0%, rgba(20, 19, 19, .38) 45%, rgba(20, 19, 19, .86) 100%); transition: background .3s; }
+.areas .area.aerial:hover::before { background: linear-gradient(180deg, rgba(20, 19, 19, 0) 0%, rgba(20, 19, 19, .26) 45%, rgba(20, 19, 19, .8) 100%); }
+.areas .area.aerial b { color: #f4f4f5; text-shadow: 0 1px 10px rgba(0, 0, 0, .55); }
+.areas .area.aerial span { color: #e4e1dc; text-shadow: 0 1px 8px rgba(0, 0, 0, .55); }
+.areas-credit { margin: 12px 0 0; font-size: 12px; color: var(--muted, #a8a6a7); }
+@media (min-width: 981px) { .areas .area.aerial { min-height: 190px; } }

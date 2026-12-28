@@ -41,6 +41,7 @@
 #latest { padding-top: clamp(48px, 6vw, 80px) !important; }
 </style>
 <link rel="stylesheet" href="assets/css/home-sections.css?v=202612270033">
+<link rel="stylesheet" href="assets/css/people-builders.css?v=202612281600">
 <link rel="stylesheet" href="assets/css/menu.css?v=202612270014">
 <link rel="stylesheet" href="assets/css/plain.css?v=202612270036">
 </head>
@@ -152,18 +153,28 @@
     </div>
   </section>
 
-  <!-- 5. Recommended builders -->
-  <section class="block" id="builders">
+  <!-- 5. The people behind every home: Dave's team cards side by side (28 Dec 2026) -->
+  <section class="block" id="team">
     <div class="wrap">
       <div class="reveal">
-        <h2>Recommended <em class="accent">builders.</em></h2>
-        <p class="lede" style="margin-top:20px">Developers whose projects we sell most. Tap one to see their homes.</p>
+        <h2>The people behind <em class="accent">every home.</em></h2>
       </div>
-      <div id="hs-builders" class="hs-builders"></div>
+      <div data-team data-root=""></div>
     </div>
   </section>
 
-  <!-- 6. Services: primary, resale, rental (full service list lives on About us) -->
+  <!-- 6. Builder tie-ups: logos in one colour, rotating (28 Dec 2026) -->
+  <section class="block" id="builders">
+    <div class="wrap">
+      <div class="reveal">
+        <h2>Builder <em class="accent">tie-ups.</em></h2>
+        <p class="lede" style="margin-top:20px">Developers whose projects we sell. Tap a logo to see their homes.</p>
+      </div>
+      <div data-builders data-root=""></div>
+    </div>
+  </section>
+
+  <!-- 7. Services: primary, resale, rental (full service list lives on About us) -->
   <section class="block" id="services">
     <div class="wrap">
       <div class="reveal">
@@ -204,6 +215,8 @@
 <script src="assets/js/micro-init.js?v=202612270014" defer></script>
 <script src="properties/data.js?v=202612270014" defer></script>
 <script src="assets/js/home-sections.js?v=20261227003705" defer></script>
+<script src="assets/js/team.js?v=202612281600" defer></script>
+<script src="assets/js/builders.js?v=202612281600" defer></script>
 <script src="assets/js/menu.js?v=202612270014" defer></script>
 </body>
 </html>
