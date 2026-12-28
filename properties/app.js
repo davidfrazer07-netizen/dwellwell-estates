@@ -169,6 +169,15 @@
 
   /* ---------- Home ---------- */
   const DIRECTORS = [{"name": "Shaik Salman", "role": "Client & Investor Relations", "bio": "Salman drives the investor and buyer network at Dwell Well Estates, the bridge between premium properties and the market. He matches each buyer or investor with the right home, and his marketing and proactive client care keep inventory moving.", "img": "shaik-salman", "pos": "28% 0%", "tel": "+919663505055", "show": "+91 96635 05055", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Abdul Azeem", "role": "Sourcing & Portfolio Acquisition", "bio": "Abdul Azeem heads property acquisition and sourcing. With a decade of relationships across the industry and deep local knowledge, he finds high-potential locations and homes that meet strict standards of quality, ventilation and structure.", "img": "abdul-azeem", "pos": "19.8% 1%", "tel": "+919148502930", "show": "+91 91485 02930", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Abu Talha", "role": "Business Strategy & Deal Structuring", "bio": "Abu Talha is the analytical anchor of Dwell Well Estates. He manages transactions and contract finalisation, handles complex commercial terms, and makes sure every deal closes precisely, with risks managed and value protected for clients.", "img": "abu-talha", "pos": "18.9% 1%", "tel": "+919148512930", "show": "+91 91485 12930", "title": "Managing Director", "psize": "316.8% auto"}, {"name": "Jathan Antony", "role": "Business Development & Sales Strategy · 10+ years in sales", "title": "Business Development Manager", "bio": "Jathan leads business development and sales strategy at Dwell Well Estates, with more than ten years of experience in sales. Known for strong client relationships, market insight and a results-driven approach, he drives business growth, builds strategic partnerships and expands our project portfolio.", "img": "jathan-antony", "pos": "-51px -5px", "psize": "281px auto", "tel": "+918904280680", "show": "+91 89042 80680"}];
+  // Director photos sit far down the page: fetch them only when the reader gets close (all four together, so a swipe never shows a blank)
+  function lazyPhotos() {
+    const rail = app.querySelector(".pc-rail"); if (!rail) return;
+    const load = () => rail.querySelectorAll("[data-bg]").forEach(el => { el.style.backgroundImage = `url('${el.dataset.bg}')`; el.removeAttribute("data-bg"); });
+    if (!("IntersectionObserver" in window)) return load();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { load(); io.disconnect(); } }, { rootMargin: "600px 0px" });
+    io.observe(rail);
+  }
+
   function home(scrollTo) {
     state.area = null; state.zone = "all";
     document.title = "Dwell Well Estates | New homes in Bengaluru, on one map";
@@ -258,7 +267,7 @@
           <div class="pc-nav"><button type="button" class="pc-arrow" data-dir="-1" aria-label="Previous">&#8592;</button><button type="button" class="pc-arrow" data-dir="1" aria-label="Next">&#8594;</button></div></div>
         <div class="pc-rail" tabindex="0" aria-label="Contact cards: swipe or scroll sideways">
           ${DIRECTORS.map(d => `<article class="pcard">
-            <div class="pc-top"><div class="photo" role="img" aria-label="${esc(d.name)}" style="background-image:url('../assets/directors/${d.img}.webp');background-size:${d.psize};background-position:${d.pos}"></div>
+            <div class="pc-top"><div class="photo" role="img" aria-label="${esc(d.name)}" data-bg="../assets/directors/${d.img}.webp" style="background-size:${d.psize};background-position:${d.pos}"></div>
               <div><h3>${esc(d.name)}</h3><p class="title">${esc(d.title)}</p></div></div>
             <p class="role">${esc(d.role)}</p>
             <p class="bio">${esc(d.bio)}</p>
@@ -294,6 +303,7 @@
         <p class="eyebrow">Builders</p>
         <div class="builders">${builders.map(([b, n]) => `<button class="chip" data-builder="${esc(b)}">${esc(b)} <span>${n}</span></button>`).join("")}</div>
       </div></section>`;
+    lazyPhotos();
 
     renderGrid();
     const q = document.getElementById("q");
