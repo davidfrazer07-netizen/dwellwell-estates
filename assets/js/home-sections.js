@@ -1,7 +1,9 @@
 /* DwellWell home sections (26 Dec 2026, DwellWell's website request):
    Find a home (Buy / Rent + New launch, Top locations, Luxury homes, Map search), Top areas of North Bangalore,
    Latest projects, Recommended builders, share buttons on every listing, and the enquiry pop-up (every page).
-   Reads the same inventory as the map site (properties/data.js), so prices and links always match. */
+   Reads the same inventory as the map site (properties/data.js), so prices and links always match.
+   31 Dec 2026 (Dave): the enquiry pop-up has a second tab, "Book a free consultation": only call buttons,
+   the Dwell Well number first, then each person from "The people behind every home", and a link to that section. */
 (function () {
   "use strict";
   var D = window.DW;
@@ -12,6 +14,7 @@
   var money = function (l) { return l == null ? null : l < 100 ? "₹" + l + " L" : "₹" + (l / 100).toFixed(2).replace(/\.?0+$/, "") + " Cr"; };
   var commons = function (path, w) { return "https://upload.wikimedia.org/wikipedia/commons/thumb/" + path + "/" + w + "px-" + path.split("/").pop(); };
   var waLink = function (t) { return "https://wa.me/" + WA + "?text=" + encodeURIComponent(t); };
+  var showNum = function (n) { n = String(n).replace(/\D/g, "").replace(/^91(?=\d{10}$)/, ""); return n.slice(0, 5) + " " + n.slice(5); };
   var NORTH = ["Hennur", "Thanisandra", "Yelahanka", "Devanahalli"];
 
   /* ---------- Inventory (same rules as properties/app.js) ---------- */
@@ -145,36 +148,70 @@
     else { window.open("https://wa.me/?text=" + encodeURIComponent(text + "\n" + link), "_blank", "noopener"); }
   });
 
-  /* ---------- 2. Enquiry pop-up (every page) ---------- */
+  /* ---------- 2. Enquiry pop-up (every page): Enquiry | Book a free consultation ---------- */
   var onVisit = /\/visit\/?$/.test(location.pathname) || /^#\/visit/.test(location.hash);
   var dlg = document.createElement("div");
   dlg.className = "enq"; dlg.id = "enq"; dlg.hidden = true;
   dlg.innerHTML =
     '<div class="enq-back" data-close></div>' +
-    '<form class="enq-box" role="dialog" aria-modal="true" aria-labelledby="enq-t" novalidate>' +
+    '<div class="enq-box" role="dialog" aria-modal="true" aria-labelledby="enq-t">' +
       '<button type="button" class="enq-x" data-close aria-label="Close">Close</button>' +
-      '<h2 id="enq-t">What are you looking for?</h2>' +
-      '<p class="enq-sub">We reply on WhatsApp, usually within the hour.</p>' +
-      '<div class="enq-seg" role="radiogroup" aria-label="I want to">' +
-        ["Buy", "Rent", "Invest"].map(function (x, i) { return '<label><input type="radio" name="want" value="' + x + '"' + (i ? "" : " checked") + '><span>' + x + '</span></label>'; }).join("") + '</div>' +
-      '<label class="enq-f">Your name<input name="name" autocomplete="name" required></label>' +
-      '<label class="enq-f">Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required></label>' +
-      '<div class="enq-two"><label class="enq-f">Area<select name="area"><option>Any area</option>' + NORTH.map(function (a) { return "<option>" + a + "</option>"; }).join("") + '<option>Other</option></select></label>' +
-      '<label class="enq-f">Budget<select name="budget"><option>Not sure yet</option><option>Under ₹1 Cr</option><option>₹1–2 Cr</option><option>₹2–3 Cr</option><option>₹3 Cr +</option><option>Rent under ₹50,000/mo</option><option>Rent ₹50,000/mo +</option></select></label></div>' +
-      '<p class="enq-err" aria-live="polite"></p>' +
-      '<button class="btn enq-go" type="submit">Send on WhatsApp</button>' +
-    '</form>';
+      '<div class="enq-tabs" role="tablist" aria-label="Enquiry or free consultation">' +
+        '<button type="button" role="tab" id="enq-tab-form" data-pane="form" aria-selected="true" aria-controls="enq-form">Enquiry</button>' +
+        '<button type="button" role="tab" id="enq-tab-call" data-pane="call" aria-selected="false" aria-controls="enq-call">Book a free consultation</button>' +
+      '</div>' +
+      '<form class="enq-pane" id="enq-form" role="tabpanel" aria-labelledby="enq-tab-form" novalidate>' +
+        '<h2 id="enq-t">What are you looking for?</h2>' +
+        '<p class="enq-sub">We reply on WhatsApp, usually within the hour.</p>' +
+        '<div class="enq-seg" role="radiogroup" aria-label="I want to">' +
+          ["Buy", "Rent", "Invest"].map(function (x, i) { return '<label><input type="radio" name="want" value="' + x + '"' + (i ? "" : " checked") + '><span>' + x + '</span></label>'; }).join("") + '</div>' +
+        '<label class="enq-f">Your name<input name="name" autocomplete="name" required></label>' +
+        '<label class="enq-f">Mobile number<input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="98765 43210" required></label>' +
+        '<div class="enq-two"><label class="enq-f">Area<select name="area"><option>Any area</option>' + NORTH.map(function (a) { return "<option>" + a + "</option>"; }).join("") + '<option>Other</option></select></label>' +
+        '<label class="enq-f">Budget<select name="budget"><option>Not sure yet</option><option>Under ₹1 Cr</option><option>₹1–2 Cr</option><option>₹2–3 Cr</option><option>₹3 Cr +</option><option>Rent under ₹50,000/mo</option><option>Rent ₹50,000/mo +</option></select></label></div>' +
+        '<p class="enq-err" aria-live="polite"></p>' +
+        '<button class="btn enq-go" type="submit">Send on WhatsApp</button>' +
+      '</form>' +
+      '<div class="enq-pane" id="enq-call" role="tabpanel" aria-labelledby="enq-tab-call" hidden>' +
+        '<h2>Book a free consultation.</h2>' +
+        '<p class="enq-sub">Call us now. The first consultation is free.</p>' +
+        '<a class="btn enq-go" href="tel:+' + WA + '">Call Dwell Well · ' + showNum(WA) + '</a>' +
+        '<p class="enq-or">Or call one of the people behind every home:</p>' +
+        '<ul class="enq-people"></ul>' +
+        '<a class="enq-more" href="' + BASE + 'about/#directors">Meet the people behind every home</a>' +
+      '</div>' +
+    '</div>';
   document.body.appendChild(dlg);
-  var form = dlg.querySelector("form"), lastFocus = null;
+  var form = dlg.querySelector("form"), callPane = dlg.querySelector("#enq-call"), lastFocus = null;
+  function fillPeople() {
+    var ul = callPane.querySelector(".enq-people"); if (ul.childNodes.length) return;
+    var people = (window.DW_PEOPLE || []).filter(function (p) { return p[4]; });
+    if (!people.length) { ul.hidden = true; callPane.querySelector(".enq-or").hidden = true; return; }
+    ul.innerHTML = people.map(function (p) {
+      return '<li><span><b>' + esc(p[0]) + '</b><small>' + esc(p[1]) + '</small></span><a class="hs-btn" href="tel:+' + p[4] + '">Call ' + esc(p[5]) + '</a></li>';
+    }).join("");
+  }
+  function setPane(which) {
+    var call = which === "call";
+    form.hidden = call; callPane.hidden = !call;
+    dlg.querySelectorAll("[data-pane]").forEach(function (b) { b.setAttribute("aria-selected", String(b.getAttribute("data-pane") === which)); });
+    if (call) fillPeople();
+  }
   function openEnq(want) {
-    if (want) { var r = form.querySelector('input[value="' + want + '"]'); if (r) r.checked = true; }
+    var call = /consult/i.test(want || "");
+    setPane(call ? "call" : "form");
+    if (want && !call) { var r = form.querySelector('input[value="' + want + '"]'); if (r) r.checked = true; }
     lastFocus = document.activeElement; dlg.hidden = false; document.documentElement.classList.add("enq-open");
-    setTimeout(function () { form.querySelector('input[name="name"]').focus(); }, 30);
+    setTimeout(function () { (call ? callPane.querySelector("a") : form.querySelector('input[name="name"]')).focus(); }, 30);
     try { sessionStorage.setItem("dw-enq", "1"); } catch (e) {}
   }
   function closeEnq() { dlg.hidden = true; document.documentElement.classList.remove("enq-open"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   window.DW_ENQUIRE = openEnq;
-  dlg.addEventListener("click", function (e) { if (e.target.closest("[data-close]")) closeEnq(); });
+  dlg.addEventListener("click", function (e) {
+    if (e.target.closest("[data-close]")) return closeEnq();
+    var t = e.target.closest("[data-pane]"); if (t) setPane(t.getAttribute("data-pane"));
+    if (e.target.closest(".enq-more")) closeEnq();
+  });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !dlg.hidden) closeEnq(); });
   document.addEventListener("click", function (e) { var b = e.target.closest("[data-enquire]"); if (b) { e.preventDefault(); openEnq(b.getAttribute("data-enquire") || ""); } });
   form.addEventListener("submit", function (e) {

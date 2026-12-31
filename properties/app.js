@@ -1,5 +1,8 @@
 /* DwellWell Estates property site v2: home, map search, area pages, property pages,
-   brochure, EMI calculator, WhatsApp site-visit booking. One share link per property (#/p/<slug>). */
+   brochure, EMI calculator, WhatsApp site-visit booking. One share link per property (#/p/<slug>).
+   31 Dec 2026 (Dave): status filter (ready to move / under construction), Luxury tab (#/luxury),
+   full filter bar on "Homes, villas and plots", property page: configuration, price range, possession,
+   units required, price per unit panel, no highlights. */
 (function () {
   const D = window.DW;
   const { wa, phone } = D;
@@ -9,6 +12,7 @@
   const slugify = s => s.toLowerCase().replace(/\(.*?\)/g, m => m.replace(/[()]/g, "")).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const commons = (path, w) => `https://upload.wikimedia.org/wikipedia/commons/thumb/${path}/${w}px-${path.split("/").pop()}`;
   const money = l => l == null ? null : l < 100 ? `₹${l} L` : `₹${(l / 100).toFixed(2).replace(/\.?0+$/, "")} Cr`;
+  const inr = x => "₹" + Math.round(x).toLocaleString("en-IN");
 
   function track(event, data) { if (window.DW_TRACK) try { window.DW_TRACK(event, data); } catch (e) {} }
 
@@ -40,7 +44,7 @@
         config, priceFrom: from, priceLabel: `${money(from)} onwards*`,
         status: upcoming ? "Upcoming launch" : "Ask for status",
         badges: [upcoming ? "Upcoming" : null, from >= 500 ? "Luxury" : null].filter(Boolean),
-        facts: { Builder: builder || "On request", Location: `${locality}, ${city}`, Homes: config.join(" · "), From: `${money(from)}*` },
+        facts: { Builder: builder || "On request", Location: `${locality}, ${city}` },
         units: config.map((c, i) => ({ type: c, size: "On request", price: i ? "On request" : `From ${money(from)}*` })),
         highlights: [`${locality}, ${zone} ${city}`, builder ? `By ${builder}` : "Builder details on request", "Cost sheet, floor plans and RERA number on WhatsApp"],
         photos: [pool[k % pool.length], D.pool.Inside[k % 9], D.pool.Inside[(k + 4) % 9]]
@@ -59,16 +63,27 @@
     { id: "3p", label: "₹3 Cr +", test: p => p.priceFrom >= 300 },
     { id: "req", label: "Price on request", test: p => !p.priceFrom }
   ];
+  // Status (Dave, 31 Dec 2026): read only from the status each listing publishes. Projects with no published status
+  // ("Ask for status") show under "Any status" only, never guessed.
+  const stages = [
+    { id: "all", label: "Any status" },
+    { id: "ready", label: "Ready to move" },
+    { id: "uc", label: "Under construction" },
+    { id: "new", label: "New or upcoming launch" }
+  ];
+  const stageOf = p => /ready|rent|resale/i.test(p.status) ? "ready" : /under construction/i.test(p.status) ? "uc" : /upcoming|launch|eoi/i.test(p.status) ? "new" : "ask";
+  const isLux = p => (p.priceFrom && p.priceFrom >= 300) || (p.badges || []).some(b => /luxury|premium/i.test(b));
   const bhks = [{ id: "all", label: "Any BHK" }, { id: "1", label: "1 BHK" }, { id: "2", label: "2 BHK" }, { id: "3", label: "3 BHK" }, { id: "4", label: "4+ BHK" }];
   const hasBhk = (p, b) => b === "all" || p.config.some(c => { const n = parseFloat(c); return b === "4" ? n >= 4 : Math.floor(n) === +b; });
   const sorts = { rec: "Recommended", lo: "Price: low to high", hi: "Price: high to low", az: "Name A–Z" };
-  const state = { city: "Bengaluru", type: "all", budget: "all", bhk: "all", zone: "all", q: "", sort: "rec", shown: 12, area: null, inView: false, inViewTouched: false };
+  const state = { city: "Bengaluru", type: "all", budget: "all", stage: "all", lux: false, bhk: "all", zone: "all", q: "", sort: "rec", shown: 12, area: null, inView: false, inViewTouched: false };
 
   function filtered(extra) {
     const b = budgets.find(x => x.id === state.budget);
     const q = state.q.trim().toLowerCase();
     let list = props.filter(p => p.city === state.city &&
       (state.type === "all" || p.type === state.type) && b.test(p) && hasBhk(p, state.bhk) &&
+      (state.stage === "all" || stageOf(p) === state.stage) && (!state.lux || isLux(p)) &&
       (state.zone === "all" || p.zone === state.zone) && (!state.area || p.locality === state.area) &&
       (!q || [p.name, p.locality, p.zone, p.builder, p.type, ...p.config].join(" ").toLowerCase().includes(q)) &&
       (!extra || extra(p)));
@@ -79,6 +94,24 @@
     else list.sort((a, b) => (b.own ? 1 : 0) - (a.own ? 1 : 0));
     return list;
   }
+
+  /* ---------- Prices per unit (read from the listing's own unit rows) ---------- */
+  const lakhs = s => { const m = String(s || "").match(/₹\s?([\d.,]+)\s*(Cr|L\b|lakh)/i); if (!m) return null; const n = parseFloat(m[1].replace(/,/g, "")); return /cr/i.test(m[2]) ? n * 100 : n; };
+  const sqft = s => { const m = String(s || "").match(/([\d,]{3,})\s*sq\s*ft/i); return m ? parseFloat(m[1].replace(/,/g, "")) : null; };
+  const perSqft = u => { const l = lakhs(u.price), a = sqft(u.size); return l && a ? Math.round(l * 1e5 / a) : null; };
+  function priceRange(p) {
+    const vals = p.units.map(u => lakhs(u.price)).concat(p.priceFrom ? [p.priceFrom] : []).filter(Boolean);
+    if (!vals.length) return /price|eoi|launch/i.test(p.priceLabel) ? p.priceLabel.replace(/\*$/, "") : "On request";
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    return hi > lo ? `${money(lo)} – ${money(hi)}*` : `${money(lo)} onwards*`;
+  }
+  function rateRange(p) {
+    const r = p.units.map(perSqft).filter(Boolean);
+    if (!r.length) return "On request";
+    const lo = Math.min(...r), hi = Math.max(...r);
+    return hi > lo ? `${inr(lo)} – ${inr(hi)}` : inr(lo);
+  }
+  const possession = p => stageOf(p) === "ready" ? "Ready to move" : p.possession || "On request";
 
   /* ---------- Small pieces ---------- */
   function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); }
@@ -112,6 +145,8 @@
       </div>
     </article>`;
   const select = (id, opts, val, label) => `<select id="${id}" aria-label="${label}">${opts.map(o => `<option value="${o.id}" ${o.id === val ? "selected" : ""}>${esc(o.label)}</option>`).join("")}</select>`;
+  const typeOpts = () => [{ id: "all", label: "All types" }, ...types.map(t => ({ id: t, label: t === "Townships" ? "Pre-launch" : t }))];
+  const zoneOpts = () => [{ id: "all", label: "All zones" }, ...zones.map(z => ({ id: z, label: z }))];
   const cityToggle = () => ""; // Bengaluru only (Dave, 24 Dec): no city switch
   const cityProps = () => props.filter(p => p.city === state.city);
 
@@ -180,7 +215,7 @@
 
   function home(scrollTo) {
     state.area = null; state.zone = "all";
-    document.title = "Dwell Well Estates | New homes in Bengaluru, on one map";
+    document.title = state.lux ? "Luxury homes in Bengaluru | Dwell Well Estates" : "Dwell Well Estates | New homes in Bengaluru, on one map";
     const cp = cityProps();
     const areaCounts = Object.entries(cp.reduce((a, p) => (a[p.locality] = (a[p.locality] || 0) + 1, a), {})).sort((a, b) => b[1] - a[1]).slice(0, 10);
     const builders = Object.entries(cp.reduce((a, p) => (p.builder && !/request/.test(p.builder) && (a[p.builder] = (a[p.builder] || 0) + 1), a), {})).sort((a, b) => b[1] - a[1]).slice(0, 18);
@@ -193,7 +228,8 @@
             <p class="lede">${cp.length} projects, one map. Compare price, area and builder, then book a site visit on WhatsApp. We go with you.</p>
             <div class="search" role="search">
               <input id="q" type="search" placeholder="Project, area or builder" aria-label="Search" value="${esc(state.q)}">
-              ${select("selType", [{ id: "all", label: "All types" }, ...types.map(t => ({ id: t, label: t === "Townships" ? "Pre-launch" : t }))], state.type, "Property type")}
+              ${select("selType", typeOpts(), state.type, "Property type")}
+              ${select("selStage", stages, state.stage, "Ready to move or under construction")}
               ${select("selBudget", budgets, state.budget, "Budget")}
               <a class="btn" href="#properties" id="go">Search</a>
             </div>
@@ -213,8 +249,17 @@
       </div></section>
 
       <section class="section" id="properties" style="padding-top:4px"><div class="wrap">
-        <div class="head"><div><h2>Homes, villas and plots</h2></div>
+        <div class="head"><div><h2 id="pTitle"></h2></div>
           <div class="head-r"><span class="muted" id="count"></span>${select("selSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}</div></div>
+        <div class="pfilters" role="group" aria-label="Filter homes">
+          ${select("pType", typeOpts(), state.type, "Type")}
+          ${select("pStage", stages, state.stage, "Status")}
+          ${select("pBudget", budgets, state.budget, "Budget")}
+          ${select("pBhk", bhks, state.bhk, "BHK")}
+          ${select("pZone", zoneOpts(), state.zone, "Zone")}
+          <button type="button" class="chip" id="pLux" aria-pressed="${state.lux}">Luxury</button>
+          <button type="button" class="chip" id="pClear">Clear filters</button>
+        </div>
         <div class="grid" id="grid"></div>
         <div class="more"><button class="btn ghost" id="more">Show more</button><a class="btn" href="#/map">See them on the map</a></div>
       </div></section>
@@ -224,7 +269,7 @@
           <h2>Every project, <em class="accent">pinned.</em></h2>
           <ul class="hl" style="margin:18px 0 26px">
             <li>Each pin shows the starting price</li>
-            <li>Filter by area, budget, BHK and builder</li>
+            <li>Filter by area, budget, BHK and status</li>
             <li>Move the map, the list follows</li>
             <li>Tap a pin for photos and WhatsApp</li>
           </ul>
@@ -307,16 +352,20 @@
 
     renderGrid();
     const q = document.getElementById("q");
-    q.addEventListener("input", e => { state.q = e.target.value; state.shown = 12; renderGrid(); });
+    const reset = () => { state.shown = 12; renderGrid(); };
+    q.addEventListener("input", e => { state.q = e.target.value; reset(); });
     q.addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); });
-    document.getElementById("selType").addEventListener("change", e => { state.type = e.target.value; state.shown = 12; renderGrid(); });
-    document.getElementById("selBudget").addEventListener("change", e => { state.budget = e.target.value; state.shown = 12; renderGrid(); });
+    // Hero search and the filter bar share one set of filters
+    [["selType", "type"], ["pType", "type"], ["selStage", "stage"], ["pStage", "stage"], ["selBudget", "budget"], ["pBudget", "budget"], ["pBhk", "bhk"], ["pZone", "zone"]]
+      .forEach(([id, key]) => document.getElementById(id).addEventListener("change", e => { state[key] = e.target.value; reset(); }));
+    document.getElementById("pLux").addEventListener("click", () => { state.lux = !state.lux; reset(); });
+    document.getElementById("pClear").addEventListener("click", () => { Object.assign(state, { type: "all", stage: "all", budget: "all", bhk: "all", zone: "all", lux: false, q: "" }); q.value = ""; reset(); });
     document.getElementById("selSort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
     document.getElementById("go").addEventListener("click", e => { e.preventDefault(); document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); });
     document.getElementById("more").addEventListener("click", () => { state.shown += 12; renderGrid(); });
-    app.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { state.type = state.type === t.dataset.type ? "all" : t.dataset.type; state.shown = 12; renderGrid(); }));
-    app.querySelectorAll("[data-budget]").forEach(c => c.addEventListener("click", () => { state.budget = c.dataset.budget; state.shown = 12; renderGrid(); }));
-    app.querySelectorAll("[data-builder]").forEach(c => c.addEventListener("click", () => { state.q = c.dataset.builder; q.value = state.q; state.shown = 12; renderGrid(); document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); }));
+    app.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => { state.type = state.type === t.dataset.type ? "all" : t.dataset.type; reset(); }));
+    app.querySelectorAll("[data-budget]").forEach(c => c.addEventListener("click", () => { state.budget = c.dataset.budget; reset(); }));
+    app.querySelectorAll("[data-builder]").forEach(c => c.addEventListener("click", () => { state.q = c.dataset.builder; q.value = state.q; reset(); document.getElementById("properties").scrollIntoView({ behavior: "smooth" }); }));
     bindCity(() => home());
     bindCalc();
     // Two small static maps: hero card + teaser
@@ -336,11 +385,15 @@
     const list = filtered();
     const grid = document.getElementById("grid");
     grid.innerHTML = list.length ? list.slice(0, state.shown).map(card).join("")
-      : `<div class="empty" style="grid-column:1/-1">Nothing matches yet. <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">Tell us what you need on WhatsApp</a>.</div>`;
+      : `<div class="empty" style="grid-column:1/-1">Nothing matches yet. Most projects have not published their status, so try "Any status", or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">tell us what you need on WhatsApp</a>.</div>`;
     document.getElementById("count").textContent = `${list.length} of ${cityProps().length} projects`;
     document.getElementById("more").hidden = list.length <= state.shown;
+    document.getElementById("pTitle").innerHTML = state.lux ? 'Luxury <em class="accent">homes.</em>' : "Homes, villas and plots";
     document.querySelectorAll(".tile").forEach(t => t.setAttribute("aria-pressed", t.dataset.type === state.type));
     document.querySelectorAll("[data-budget]").forEach(c => c.setAttribute("aria-pressed", c.dataset.budget === state.budget));
+    [["selType", "type"], ["pType", "type"], ["selStage", "stage"], ["pStage", "stage"], ["selBudget", "budget"], ["pBudget", "budget"], ["pBhk", "bhk"], ["pZone", "zone"]]
+      .forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.value = state[key]; });
+    const lux = document.getElementById("pLux"); if (lux) lux.setAttribute("aria-pressed", String(state.lux));
   }
 
   function bindCity(rerender) {
@@ -356,7 +409,6 @@
       const v = Object.fromEntries([...new FormData(f)].map(([k, x]) => [k, parseFloat(x) || 0]));
       const loan = v.price * 1e5 * (1 - v.down / 100), r = v.rate / 1200, n = v.years * 12;
       const emi = r ? loan * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1) : loan / n;
-      const inr = x => "₹" + Math.round(x).toLocaleString("en-IN");
       out.innerHTML = `<span class="small">Monthly EMI</span><strong>${isFinite(emi) ? inr(emi) : "–"}</strong><span class="small">Loan ${inr(loan)} · total interest ${isFinite(emi) ? inr(emi * n - loan) : "–"}</span>
         <a class="btn sm wa" target="_blank" rel="noopener" href="${waLink(`Hi Dwell Well, I'm looking at homes around ₹${v.price} lakh. Can you help with a home loan?`)}">Get loan help on WhatsApp</a>`;
     };
@@ -381,10 +433,11 @@
       <div class="mapbar"><div class="mapbar-in">
         ${cityToggle()}
         <input id="mq" type="search" placeholder="Project, area or builder" aria-label="Search" value="${esc(state.q)}">
-        ${select("mType", [{ id: "all", label: "All types" }, ...types.map(t => ({ id: t, label: t === "Townships" ? "Pre-launch" : t }))], state.type, "Type")}
+        ${select("mType", typeOpts(), state.type, "Type")}
+        ${select("mStage", stages, state.stage, "Status")}
         ${select("mBudget", budgets, state.budget, "Budget")}
         ${select("mBhk", bhks, state.bhk, "BHK")}
-        ${select("mZone", [{ id: "all", label: "All zones" }, ...zones.map(z => ({ id: z, label: z }))], state.zone, "Zone")}
+        ${select("mZone", zoneOpts(), state.zone, "Zone")}
         ${select("mSort", Object.entries(sorts).map(([id, label]) => ({ id, label })), state.sort, "Sort")}
         ${area ? `<a class="chip on" href="#/map">${esc(area)} ✕</a>` : ""}
       </div></div>
@@ -471,7 +524,7 @@
           <div class="mimg">${img(p.photos[0], "(max-width: 860px) 300px, 104px")}</div>
           <div><small>${esc(p.locality)} · ${esc(p.type)}</small><b>${esc(p.name)}</b><span class="by">${esc(p.builder)}</span><span class="pr">${esc(p.priceLabel)}</span></div>
           ${p.own ? `<em>Pick</em>` : ""}
-        </a>`).join("") : `<div class="empty">No project matches. Clear a filter or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`)
+        </a>`).join("") : `<div class="empty">No project matches. Most projects have not published their status, so try "Any status", or <a href="${waLink("Hi Dwell Well, I'm looking for a home. Can you help?")}" target="_blank" rel="noopener">ask us on WhatsApp</a>.</div>`)
         + `<p class="mnone" id="mnone" hidden>No projects in this part of the map. Zoom out or move the map.</p><p class="small mnote">Pins mark the area, not the exact site.</p>`;
       if (state.inView) inViewOnly();
     };
@@ -479,6 +532,7 @@
     const set = (k, v) => { state[k] = v; refresh(); };
     document.getElementById("mq").addEventListener("input", e => set("q", e.target.value));
     document.getElementById("mType").addEventListener("change", e => set("type", e.target.value));
+    document.getElementById("mStage").addEventListener("change", e => set("stage", e.target.value));
     document.getElementById("mBudget").addEventListener("change", e => set("budget", e.target.value));
     document.getElementById("mBhk").addEventListener("change", e => set("bhk", e.target.value));
     document.getElementById("mZone").addEventListener("change", e => set("zone", e.target.value));
@@ -523,6 +577,8 @@
     for (let i = 1; i <= 7; i++) { const x = new Date(d); x.setDate(d.getDate() + i); days.push(x.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })); }
     return `<form class="form" id="visit">
       ${p ? "" : `<label>Property<select name="prop">${cityProps().map(x => `<option>${esc(x.name)}</option>`).join("")}<option>Not sure yet</option></select></label>`}
+      ${p ? `<label>Configuration<select name="cfg">${p.config.map(c => `<option>${esc(c)}</option>`).join("")}<option>Not sure yet</option></select></label>
+      <label>Units required<select name="units"><option>1</option><option>2</option><option>3</option><option>4 or more</option></select></label>` : ""}
       <label>Day<select name="day">${days.map(x => `<option>${x}</option>`).join("")}</select></label>
       <label>Time<select name="slot"><option>Morning (10am–12pm)</option><option>Afternoon (12–4pm)</option><option>Evening (4–7pm)</option></select></label>
       <label>Your name<input name="name" required autocomplete="name" placeholder="Name"></label>
@@ -536,10 +592,30 @@
       e.preventDefault();
       const v = Object.fromEntries(new FormData(f));
       track("visit_request", { slug: p ? p.slug : null });
-      window.open(waLink(`Hi Dwell Well, I'd like to book a site visit.\nProperty: ${p ? p.name : v.prop}\nDay: ${v.day}\nTime: ${v.slot}\nName: ${v.name}`), "_blank", "noopener");
+      window.open(waLink(`Hi Dwell Well, I'd like to book a site visit.\nProperty: ${p ? p.name : v.prop}${p ? `\nConfiguration: ${v.cfg}\nUnits required: ${v.units}` : ""}\nDay: ${v.day}\nTime: ${v.slot}\nName: ${v.name}`), "_blank", "noopener");
     });
   }
   const km = (a, b) => { const R = 6371, t = x => x * Math.PI / 180, dLa = t(b.lat - a.lat), dLo = t(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(t(a.lat)) * Math.cos(t(b.lat)) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+  // Facts (Dave, 31 Dec 2026): Configuration replaces "Homes", Price range replaces "From", Possession added
+  function factRows(p) {
+    const skip = /^(homes|from|villa|status)$/i;
+    return [["Configuration", p.config.join(" · ")], ["Price range", priceRange(p)], ["Possession", possession(p)],
+      ...Object.entries(p.facts).filter(([key]) => !skip.test(key)), ["Status", p.status]];
+  }
+  // Price per unit panel: range, rate per sq ft and possession, then one box per unit type
+  function priceUnits(p) {
+    return `<div class="ppu">
+      <div class="ppu-sum">
+        <div><small>Price range</small><b>${esc(priceRange(p))}</b></div>
+        <div><small>Price per sq ft</small><b>${esc(rateRange(p))}</b></div>
+        <div><small>Possession</small><b>${esc(possession(p))}</b></div>
+      </div>
+      <div class="ppu-grid">${p.units.map(u => { const r = perSqft(u); return `<div class="ppu-u">
+        <b>${esc(u.type)}</b><span>${esc(u.size === "On request" ? "Size on request" : u.size)}</span>
+        <strong>${esc(u.price)}</strong><small>${r ? `${inr(r)} per sq ft` : "Rate per sq ft on request"}</small></div>`; }).join("")}</div>
+    </div>`;
+  }
 
   function detail(p) {
     document.title = `${p.name}, ${p.locality} | Dwell Well Estates`;
@@ -555,13 +631,11 @@
             <p class="eyebrow" style="margin-top:24px">${esc(p.locality)} · ${esc(p.zone)} ${esc(p.city)}</p>
             <h1 style="font-size:clamp(34px,5vw,56px)">${esc(p.name)}</h1>
             <p class="muted" style="font-size:18px">${esc(p.tagline)}</p>
-            <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div><dt>Status</dt><dd>${esc(p.status)}</dd></div></dl>
-            <nav class="tabs" aria-label="On this page"><a href="#hl" data-jump>Highlights</a><a href="#price" data-jump>Price</a><a href="#loc" data-jump>Location</a><a href="#nearby" data-jump>Nearby</a><a href="#book" data-jump>Site visit</a></nav>
-            <h3 id="hl">Highlights</h3>
-            <ul class="hl" style="margin:12px 0 28px">${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
-            <h3 id="price">Units and prices</h3>
-            <table class="units" style="margin:12px 0 8px"><tr><th>Type</th><th>Size</th><th>Price</th></tr>${p.units.map(u => `<tr><td>${esc(u.type)}</td><td>${esc(u.size)}</td><td>${esc(u.price)}</td></tr>`).join("")}</table>
-            <p class="small">Need the full cost sheet? <a href="${waLink(`Hi Dwell Well, please send the full cost sheet for ${p.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>.</p>
+            <dl class="facts">${factRows(p).map(([key, v]) => `<div><dt>${esc(key)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+            <nav class="tabs" aria-label="On this page"><a href="#price" data-jump>Price per unit</a><a href="#loc" data-jump>Location</a><a href="#nearby" data-jump>Nearby</a><a href="#book" data-jump>Site visit</a></nav>
+            <h3 id="price">Price per unit</h3>
+            ${priceUnits(p)}
+            <p class="small">Prices marked * are indicative. Need the full cost sheet? <a href="${waLink(`Hi Dwell Well, please send the full cost sheet for ${p.name}.`)}" target="_blank" rel="noopener">Ask on WhatsApp</a>.</p>
             <h3 id="loc" style="margin-top:28px">Location</h3>
             <div id="dmap" class="dmap"></div>
             <p class="small">${esc(p.locality)}, ${esc(p.city)}. The pin marks the area. <a href="https://www.google.com/maps/search/${encodeURIComponent(p.name + " " + p.locality + " " + p.city)}" target="_blank" rel="noopener">Find the exact site in Google Maps</a></p>
@@ -569,8 +643,8 @@
             <div class="grid near">${near.map(([x]) => card(x)).join("")}</div>
           </div>
           <aside class="side" id="book">
-            <div class="small">Starting price</div>
-            <div class="price">${esc(p.priceLabel)}</div>
+            <div class="small">Price range</div>
+            <div class="price">${esc(priceRange(p))}</div>
             <a class="btn" href="#/p/${p.slug}/brochure">Download brochure</a>
             <a class="btn ghost" href="${waLink(`Hi Dwell Well, please send me the brochure for ${p.name}.`)}" target="_blank" rel="noopener">Get brochure on WhatsApp</a>
             <button class="btn ghost" data-share="${p.slug}">Share this property</button>
@@ -607,8 +681,7 @@
         <p class="eyebrow" style="color:var(--blue);margin-top:22px">${esc(p.locality)} · ${esc(p.city)}</p>
         <h1>${esc(p.name)}</h1>
         <p style="font-size:18px;color:#555">${esc(p.tagline)}</p>
-        <dl class="facts">${Object.entries(p.facts).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
-        <h3>Highlights</h3><ul class="hl" style="margin:10px 0 22px">${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+        <dl class="facts">${factRows(p).map(([key, v]) => `<div><dt>${esc(key)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
         <h3>Units and prices</h3>
         <table class="units" style="margin:10px 0 22px"><tr><th>Type</th><th>Size</th><th>Price</th></tr>${p.units.map(u => `<tr><td>${esc(u.type)}</td><td>${esc(u.size)}</td><td>${esc(u.price)}</td></tr>`).join("")}</table>
         <p style="border-top:2px solid #1e1c1d;padding-top:12px"><strong>Dwell Well Estate Pvt Ltd</strong> · Book a site visit on WhatsApp ${esc(phone)}<br><span style="font-size:12px;color:#666">Prices marked * are indicative "from" prices. GST, registration, stamp duty and statutory charges extra. Sample photos.</span></p>
@@ -631,17 +704,19 @@
     sheetResize = null; fitPad = 0;
     if (map) { map.remove(); map = null; }
     const parts = location.hash.replace(/^#\/?/, "").split("/").map(decodeURIComponent);
-    const h = location.hash || "#/", onMap = h.startsWith("#/map");
-    document.querySelectorAll(".nav ul a, .mmenu a").forEach(a => { const r = a.getAttribute("href");
-      a.classList.toggle("on", r === "#/map" ? onMap : r === "./" ? !onMap : false); });
+    const h = location.hash || "#/", onMap = h.startsWith("#/map"), onLux = h.startsWith("#/luxury");
+    document.querySelectorAll(".nav ul a, .mmenu a").forEach(a => { const r = a.getAttribute("href") || "";
+      a.classList.toggle("on", r === "#/map" ? onMap : r === "./" ? !onMap && !onLux : /#\/luxury$/.test(r) ? onLux : false); });
+    if (parts[0] === "luxury") { state.lux = true; state.shown = 12; return home("properties"); }
     if (parts[0] === "p" && bySlug(parts[1])) { const p = bySlug(parts[1]); state.city = p.city; return parts[2] === "brochure" ? brochure(p) : detail(p); }
     if (parts[0] === "map") return mapPage();
     if (parts[0] === "area" && D.geo[parts[1]]) { const p = props.find(x => x.locality === parts[1]); if (p) state.city = p.city; return mapPage(parts[1]); }
-    if (parts[0] === "type" && types.includes(parts[1])) { state.type = parts[1]; return home("properties"); }
+    if (parts[0] === "type" && types.includes(parts[1])) { state.type = parts[1]; state.lux = false; return home("properties"); }
     if (parts[0] === "q") { state.q = decodeURIComponent(parts[1] || ""); state.type = "all"; state.shown = 12; return home("properties"); }
     if (parts[0] === "visit") return visitPage();
     if (parts[0] === "about") return home("about");
     if (["#properties", "#emi"].includes(location.hash) && document.getElementById("grid")) return;
+    if (!location.hash || location.hash === "#/") state.lux = false;
     home(location.hash === "#emi" ? "emi" : null);
   }
   document.addEventListener("click", e => { const b = e.target.closest("[data-share]"); if (b) { e.preventDefault(); share(bySlug(b.dataset.share)); } });

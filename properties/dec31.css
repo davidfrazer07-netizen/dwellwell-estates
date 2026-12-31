@@ -1,0 +1,46 @@
+/* DwellWell property site, 31 Dec 2026 (Dave). Loaded last on properties/. Follows ui/WEB-RULES.md: 4px corners, no shadows. */
+
+/* 1. Hero search: status filter (ready to move / under construction) sits before the budget */
+.search { grid-template-columns: 1.4fr 1fr 1fr 1fr auto; }
+@media (max-width: 960px) { .search { grid-template-columns: 1fr 1fr 1fr; } .search input, .search .btn { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .search { grid-template-columns: 1fr 1fr; } .search #selBudget { grid-column: 1 / -1; } }
+
+/* 5. Filter bar on "Homes, villas and plots" (same filters as Map search) */
+.pfilters { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 22px; align-items: center; }
+.pfilters select { width: auto; background: var(--ink-3); border: 1px solid var(--line); color: var(--ivory); border-radius: 4px; padding: 9px 12px; font: 14px var(--sans); }
+.pfilters .chip { padding: 9px 14px; font-size: 14px; }
+@media (max-width: 620px) { .pfilters select { flex: 1 1 calc(50% - 4px); min-width: 0; } .pfilters .chip { flex: 1 1 calc(50% - 4px); } }
+:root[data-theme="light"] .pfilters select { background: #fbf8f2; border-color: rgba(34, 30, 27, .22); color: #221e1b; }
+
+/* 4. Where Bengaluru is growing: aerial tiles in three sizes with a price label */
+.areas { grid-auto-flow: dense; }
+.areas .area.a-xl { grid-column: span 2; grid-row: span 2; }
+.areas .area.a-lg { grid-column: span 2; }
+.areas .area.a-xl b { font-size: clamp(30px, 3.4vw, 44px); }
+.areas .area.a-lg b { font-size: 28px; }
+.areas .area .hud { display: inline-block; align-self: flex-start; margin: 0 0 8px; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: 700; letter-spacing: .3px;
+  background: rgba(20, 19, 19, .72); color: #f4f4f5; border: 1px solid rgba(243, 239, 231, .28); text-shadow: none; }
+.areas .area.a-lg .hud { font-size: 12px; padding: 4px 9px; }
+.areas .area.a-xl .hud { font-size: 14px; padding: 6px 11px; }
+@media (min-width: 981px) { .areas .area.a-xl { min-height: 392px; } }
+@media (max-width: 620px) { .areas .area.a-xl { min-height: 260px; } .areas .area.a-lg { min-height: 150px; } }
+
+/* 6. Property page: price per unit panel */
+.ppu { margin: 12px 0 10px; display: grid; gap: 10px; }
+.ppu-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ppu-sum div { background: var(--ink-2); border-radius: 4px; padding: 14px 16px; }
+.ppu small { display: block; font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+.ppu-sum b { display: block; font-family: var(--serif); font-size: 24px; font-weight: 500; line-height: 1.15; margin-top: 4px; }
+.ppu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.ppu-u { background: var(--ink-2); border-radius: 4px; padding: 14px 16px; display: grid; gap: 2px; }
+.ppu-u b { font-size: 16px; }
+.ppu-u span { font-size: 13px; color: var(--muted); }
+.ppu-u strong { font-size: 15px; margin-top: 6px; }
+.ppu-u small { letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--blue-2); }
+@media (max-width: 620px) { .ppu-sum { grid-template-columns: 1fr; } }
+
+/* 6.5 Dark view: the booking panel stands out the way it does in the light view */
+:root:not([data-theme="light"]) .side { background: #312e2f; border: 1px solid rgba(146, 182, 202, .38); }
+:root:not([data-theme="light"]) .side .form input, :root:not([data-theme="light"]) .side .form select { background: #1b1a1a; border-color: rgba(243, 239, 231, .2); }
+:root:not([data-theme="light"]) .side strong { color: #fff; }
+:root[data-theme="light"] .ppu-sum div, :root[data-theme="light"] .ppu-u { background: #fbf8f2; }

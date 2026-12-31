@@ -80,7 +80,7 @@
 .enq-box { position: relative; width: 100%; max-width: 460px; max-height: 92vh; overflow-y: auto; background: #232122; color: var(--ivory, #f3efe7);
   border-radius: 6px 6px 0 0; padding: 26px 22px calc(22px + env(safe-area-inset-bottom)); animation: enq-up .35s cubic-bezier(.2,.9,.25,1) both; }
 @keyframes enq-up { from { transform: translateY(40px); opacity: 0; } }
-.enq-box h2 { font-size: 30px; line-height: 1.1; margin: 0 40px 6px 0; }
+.enq-box h2 { font-size: 30px; line-height: 1.1; margin: 0 0 6px; }
 .enq-sub { margin: 0 0 18px; color: var(--muted, #9a958c); font-size: 14px; }
 .enq-x { position: absolute; top: 14px; right: 14px; background: transparent; border: 1px solid var(--line, rgba(243,239,231,.16)); color: var(--ivory-2, #d8d3ca); border-radius: 4px; font: 600 13px var(--sans, inherit); padding: 7px 10px; cursor: pointer; }
 .enq-seg { display: flex; background: var(--ink, #1e1c1d); border-radius: 4px; padding: 4px; margin-bottom: 14px; }
@@ -93,18 +93,35 @@
 .enq-f input, .enq-f select { display: block; width: 100%; box-sizing: border-box; margin-top: 6px; font: 16px var(--sans, inherit); color: var(--ivory, #f3efe7);
   background: var(--ink, #1e1c1d); border: 1px solid var(--line, rgba(243,239,231,.16)); border-radius: 4px; padding: 12px; letter-spacing: 0; text-transform: none; }
 .enq-err { color: #e8a0a0; font-size: 14px; min-height: 1em; margin: 0 0 8px; }
-.enq-go { width: 100%; font-size: 17px; padding: 16px; }
+.enq-go { width: 100%; font-size: 17px; padding: 16px; box-sizing: border-box; }
 .enq-fab { position: fixed; right: 22px; bottom: calc(88px + env(safe-area-inset-bottom)); z-index: 59; font: 700 15px var(--sans, inherit); color: #fff; background: var(--blue, #4f7a94);
   border: 0; border-radius: 4px; padding: 13px 18px; cursor: pointer; }
 .enq-open, .enq-open body { overflow: hidden; }
 @media (min-width: 761px) { .enq { align-items: center; } .enq-box { border-radius: 6px; padding: 32px 30px; } }
 @media (prefers-reduced-motion: reduce) { .enq-box { animation: none; } }
 
-/* Services: primary / resale / rental as a list (no three boxes in a row) */
+/* Enquiry | Book a free consultation tabs (31 Dec 2026) */
+.enq-tabs { display: flex; gap: 4px; background: var(--ink, #1e1c1d); border-radius: 4px; padding: 4px; margin: 36px 0 20px; }
+.enq-tabs button { flex: 1; font: 700 14px var(--sans, inherit); color: var(--ivory-2, #d8d3ca); background: transparent; border: 0; border-radius: 3px; padding: 10px 8px; cursor: pointer; transition: background .2s, color .2s; }
+.enq-tabs button[aria-selected="true"] { background: var(--ivory, #f3efe7); color: var(--ink, #1e1c1d); }
+.enq-tabs button:focus-visible { outline: 2px solid var(--blue-2, #8fb3c9); }
+.enq-pane[hidden] { display: none; }
+.enq-or { margin: 22px 0 8px; font-size: 14px; color: var(--muted, #9a958c); }
+.enq-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.enq-people li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; }
+.enq-people span { display: flex; flex-direction: column; min-width: 0; }
+.enq-people b { font-size: 15px; }
+.enq-people small { font-size: 13px; color: var(--muted, #9a958c); }
+.enq-people .hs-btn { flex: none; padding: 9px 12px; font-size: 13px; }
+.enq-more { display: inline-block; margin-top: 16px; font-weight: 700; font-size: 14px; color: var(--blue-2, #8fb3c9); text-underline-offset: 4px; }
+
+/* Services: one list (no three boxes in a row) */
 .svc-kinds { list-style: none; padding: 0; margin: 48px 0 0; display: grid; gap: 0; max-width: 1040px; }
 .svc-kinds li { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 26px 0; }
 .svc-kinds b { font-family: var(--display, inherit); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--ivory, #f3efe7); }
 .svc-kinds span { color: var(--ivory-2, #d8d3ca); font-size: 16px; line-height: 1.75; max-width: 560px; }
+.svc-kinds + h3, .svc-group { font-family: var(--sans, inherit); font-size: 14px; font-weight: 700; color: var(--blue-2, #8fb3c9); margin: 56px 0 0; letter-spacing: 0; text-transform: none; }
+.svc-group + .svc-kinds { margin-top: 8px; }
 @media (min-width: 861px) { .svc-kinds li { grid-template-columns: 340px 1fr; gap: 32px; align-items: baseline; } }
 
 /* A quiet tone band to separate one section (reviews) */
@@ -112,6 +129,8 @@
 
 /* Light view */
 :root[data-theme="light"] .enq-box { background: var(--ink, #f3eee6); }
+:root[data-theme="light"] .enq-tabs { background: var(--ink-2, #eae3d7); }
+:root[data-theme="light"] .enq-tabs button[aria-selected="true"] { background: var(--blue, #2e4756); color: #f6f1e8; }
 :root[data-theme="light"] .hs-area:hover, :root[data-theme="light"] .hs-builder:hover { background: var(--ink-3, #ded5c6); }
 :root[data-theme="light"] .hs-tag { background: rgba(34,30,27,.07); color: var(--ivory-2, #4a433d); }
 :root[data-theme="light"] .hs-tag.prem { background: #c9a96e; color: #221e1b; }
@@ -129,7 +148,8 @@
 /* Enquiry pop-up fits one phone screen (27 Dec 2026) */
 @media (max-width: 760px) {
   .enq-box { padding: 20px 20px calc(18px + env(safe-area-inset-bottom)); }
-  .enq-box h2 { font-size: 27px; margin-right: 72px; }
+  .enq-box h2 { font-size: 27px; }
+  .enq-tabs { margin-top: 34px; }
   .enq-sub { margin-bottom: 14px; }
   .enq-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .enq-two .enq-f { min-width: 0; }

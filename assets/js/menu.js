@@ -1,6 +1,7 @@
 /* Shared site menu (26 Dec 2026): builds the phone dropdown from the page's own nav links.
    Light/dark switch (26 Dec 2026, Dave approved u1798274886368): a round button in the header on every page,
-   choice saved in localStorage ("dw-theme"). Dark stays the default. Light view v2 (linen) 26 Dec 2026. */
+   choice saved in localStorage ("dw-theme"). Dark stays the default. Light view v2 (linen) 26 Dec 2026.
+   Luxury tab (Dave, 31 Dec 2026): added to the top menu of every page, after Map search. */
 (function () {
   var root = document.documentElement, KEY = "dw-theme";
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -12,6 +13,22 @@
 
   var nav = document.querySelector("header.nav"); if (!nav) return;
   var right = nav.querySelector(".right"); var list = nav.querySelector("ul"); if (!right || !list) return;
+
+  // Luxury tab
+  if (!list.querySelector('a[href*="#/luxury"]')) {
+    var me = document.querySelector('script[src*="assets/js/menu.js"]');
+    var site = me ? new URL("../../", me.src).href : "";
+    var onProps = /\/properties\/(index\.html)?$/.test(location.pathname);
+    var li = document.createElement("li"), lx = document.createElement("a");
+    lx.setAttribute("href", onProps ? "#/luxury" : site + "properties/#/luxury"); lx.textContent = "Luxury";
+    if (onProps && /^#\/luxury/.test(location.hash)) {
+      list.querySelectorAll("a.on").forEach(function (a) { a.classList.remove("on"); a.removeAttribute("aria-current"); });
+      lx.classList.add("on");
+    }
+    li.appendChild(lx);
+    var mapA = list.querySelector('a[href*="#/map"]'), after = mapA && mapA.closest("li");
+    if (after) list.insertBefore(li, after.nextSibling); else list.appendChild(li);
+  }
 
   var tbtn = document.createElement("button");
   tbtn.type = "button"; tbtn.className = "themeswitch"; tbtn.innerHTML = "<i></i>";

@@ -8,6 +8,8 @@
   padding: 2px 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .tm-rail::-webkit-scrollbar { display: none; }
 .tm-rail:focus-visible { outline: 2px solid var(--blue-2, #92b6ca); outline-offset: 4px; }
+/* 31 Dec 2026: rotating like the builder logos, so no snapping while it moves */
+.tm-rail.tm-auto { scroll-snap-type: none; }
 .tm-card { flex: 0 0 74vw; max-width: 300px; scroll-snap-align: start; display: flex; flex-direction: column; }
 .tm-img { position: relative; aspect-ratio: 1044 / 1507; border-radius: 4px; overflow: hidden; background: #1c1b1b; }
 .tm-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
