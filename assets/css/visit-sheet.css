@@ -1,0 +1,40 @@
+/* Site-visit page: contrast fix and the bottom-sheet form (Dave, IMG_1323, 31 Dec 2026).
+   The photo behind the words is always dark, so everything that sits on it stays light in both views.
+   On phones the form is a solid sheet rising from the bottom, like the map search sheet. Loaded last. */
+
+:root { --fieldline: rgba(243, 239, 231, .24); }
+:root[data-theme="light"] { --fieldline: rgba(34, 30, 27, .4); }
+
+/* 1. Header floating over the photo, light view: the Call button and theme switch were dark on dark */
+:root[data-theme="light"]:has(.lp) header.nav:not(.solid) .btn.ghost:not(#hero *),
+:root[data-theme="light"]:has(.lp) header.nav:not(.solid) .btn.ghost:not(#hero *):hover {
+  color: #f4f4f5; border-color: rgba(243, 239, 231, .55); background: rgba(30, 28, 29, .55);
+}
+:root[data-theme="light"]:has(.lp) header.nav:not(.solid) .themeswitch,
+:root[data-theme="light"]:has(.lp) header.nav:not(.solid) .burger {
+  color: #f4f4f5; border-color: rgba(243, 239, 231, .55); background: rgba(30, 28, 29, .6);
+}
+
+/* 2. Copy on the photo: a firmer shade so any photo behind it stays readable; eyebrow tighter so it wraps less */
+.lp .eyebrow { letter-spacing: 3px; }
+:root .lp .wrap > div:first-child .lede { color: #ece8e1; }
+:root .lp .wrap > div:first-child ul { color: #e4e1dc; }
+
+/* 3. Form fields: clear labels, placeholders and outlines in both views */
+.field label, .field legend { font-weight: 600; }
+.field input, .field select { background: var(--ink-2); border-color: var(--fieldline); }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.seg { border-color: var(--fieldline); }
+:root[data-theme="light"] #form-error { color: #a32018; }
+:root[data-theme="light"] .formcard .small { color: var(--ivory-2); }
+
+/* 4. Phone: the form is a solid sheet, flush with the screen edges and the bottom */
+@media (max-width: 900px) {
+  .lp { padding-bottom: 0; }
+  .lp .wrap { gap: 36px; }
+  .lp .formcard, :root[data-theme="light"] .lp .formcard {
+    background: var(--ink) !important; margin: 0 -24px; border-radius: 4px 4px 0 0 !important;
+    padding: 30px 24px calc(36px + env(safe-area-inset-bottom)); position: relative;
+  }
+  .lp .formcard::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; margin: -14px auto 18px; background: var(--muted); opacity: .6; }
+}
