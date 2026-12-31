@@ -42,13 +42,15 @@
 @keyframes bl-run { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .bl-item { flex: none; display: flex; align-items: center; justify-content: center; height: 72px; padding: 0 34px; text-decoration: none; color: var(--ivory, #f4f4f5); }
 .bl-item img { display: block; max-height: 42px; max-width: 150px; width: auto; height: auto; object-fit: contain;
-  filter: grayscale(1) brightness(0) invert(1); opacity: .7; transition: opacity .25s; }
+  transition: opacity .25s; }
+/* 31 Dec 2026 (Dave): logos in their own colours, on a light tile so dark logos stay readable */
+.bl-item { background: #f1eee8; border-radius: 4px; margin: 0 10px; padding: 0 26px; }
 .bl-item.tall img { max-height: 58px; }
 .bl-word { font-family: var(--display, var(--serif, Georgia, serif)); font-size: 30px; line-height: 1; white-space: nowrap; opacity: .7; transition: opacity .25s; letter-spacing: .2px; }
 .bl-item:hover img, .bl-item:hover .bl-word, .bl-item:focus-visible img, .bl-item:focus-visible .bl-word { opacity: 1; }
 .bl-note { margin: 18px 0 0; font-size: 14px; color: var(--muted, #a8a6a7); }
-:root[data-theme="light"] .bl-item img { filter: grayscale(1) brightness(0); opacity: .72; }
-:root[data-theme="light"] .bl-item { color: #221e1b; }
+:root[data-theme="light"] .bl-item { color: #221e1b; background: #f6f3ee; border: 1px solid rgba(34, 30, 27, .12); }
+.bl-word { color: #221e1b; opacity: 1; }
 @media (max-width: 760px) { .bl-item { padding: 0 24px; height: 60px; } .bl-item img { max-height: 34px; max-width: 120px; } .bl-word { font-size: 25px; } }
 @media (prefers-reduced-motion: reduce) {
   .bl { -webkit-mask-image: none; mask-image: none; overflow-x: auto; }
