@@ -2,6 +2,7 @@
    Laptop: four across, Previous / Next to see the rest. Phone: swipe. Same list on Home, About us and Properties.
    31 Dec 2026 (Dave): the cards rotate slowly on their own, like the builder logos. They stop while a finger or
    mouse is on them and carry on a moment later. No movement for visitors who ask for reduced motion.
+   31 Dec 2026 (Dave): rotation speed tripled (0.03 to 0.09 px per ms, about 90 px a second).
    Use: <div data-team data-root="../"></div> (data-root = path back to the site root). */
 (function () {
   "use strict";
@@ -62,7 +63,7 @@
       var dt = last ? Math.min(64, t - last) : 0; last = t;
       if (!paused && !document.hidden && rail.isConnected && rail.scrollWidth > rail.clientWidth + 4) {
         var h = half();
-        pos += dt * 0.03;
+        pos += dt * 0.09;
         if (pos >= h) pos -= h;
         rail.scrollLeft = pos;
       }
