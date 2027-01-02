@@ -1,0 +1,22 @@
+# Dwell Well Estates
+
+> Dwell Well Estate Pvt Ltd is a residential real estate firm in Sampigehalli, Bengaluru 560064, serving North Bangalore: Hennur, Thanisandra, Nagavara, Hebbal, Yelahanka, Bagalur and Devanahalli. Services: primary sales (new launches, pre-launches, under-construction homes from builders), resale flats, rentals for tenants and owners, site visits, negotiation, documentation and registration support. Phone and WhatsApp: +91 91485 02930.
+
+## Homes
+- [Properties and map search](https://davidfrazer07-netizen.github.io/dwellwell-estates/properties/): projects we show, with builder, locality, configuration and starting price
+- [Buy in North Bangalore](https://davidfrazer07-netizen.github.io/dwellwell-estates/buy/)
+- [Rent in North Bangalore](https://davidfrazer07-netizen.github.io/dwellwell-estates/rent/)
+- [Resale in North Bangalore](https://davidfrazer07-netizen.github.io/dwellwell-estates/resale/)
+- [Hennur](https://davidfrazer07-netizen.github.io/dwellwell-estates/areas/hennur/) · [Thanisandra](https://davidfrazer07-netizen.github.io/dwellwell-estates/areas/thanisandra/) · [Yelahanka](https://davidfrazer07-netizen.github.io/dwellwell-estates/areas/yelahanka/) · [Devanahalli](https://davidfrazer07-netizen.github.io/dwellwell-estates/areas/devanahalli/)
+
+## Guides
+- [Best areas to buy a flat in North Bangalore in 2027](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/best-areas-to-buy-north-bangalore/)
+- [New launch or ready to move in North Bangalore](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/new-launch-vs-ready-to-move-north-bangalore/)
+- [Buying a resale flat in Bangalore: the 2027 checklist](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/resale-flat-checklist-bangalore/)
+- [Renting a flat near Manyata Tech Park](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/rent-flat-near-manyata-tech-park/)
+- [North Bangalore metro in 2027: what it means for buyers](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/north-bangalore-metro-2027/)
+- [Buying a new launch through a channel partner in Bangalore](https://davidfrazer07-netizen.github.io/dwellwell-estates/blog/channel-partner-new-launch-bangalore/)
+
+## Company
+- [About us and team](https://davidfrazer07-netizen.github.io/dwellwell-estates/about/)
+- [Book a site visit](https://davidfrazer07-netizen.github.io/dwellwell-estates/visit/)
